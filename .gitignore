@@ -1,0 +1,9 @@
+# Node / React
+/frontend/node_modules
+/frontend/dist
+
+# .NET / Visual Studio
+.vs/
+**/bin/
+**/obj/
+*.user
