@@ -1,6 +1,8 @@
+
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getSuministrosByUsuario } from '../services/api';
+import './Facturas.css';
 
 export default function Facturas() {
   const [facturas, setFacturas] = useState([]);
@@ -8,83 +10,182 @@ export default function Facturas() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    // Obtenemos las facturas a través de los suministros del usuario
     getSuministrosByUsuario(2)
       .then((suministros) => {
         const todasLasFacturas = suministros.flatMap((s) =>
-          s.facturas.map((f) => ({ ...f, numeroContrato: s.numeroContrato, direccion: s.direccion }))
+          (s.facturas ?? []).map((f) => ({
+            ...f,
+            numeroContrato: s.numeroContrato,
+            direccion: s.direccion,
+          }))
         );
+
         setFacturas(todasLasFacturas);
-        setLoading(false);
       })
       .catch((err) => {
         console.error('Error al cargar facturas:', err);
+      })
+      .finally(() => {
         setLoading(false);
       });
   }, []);
 
+  const formatearMonto = (monto) =>
+    Number(monto ?? 0).toLocaleString('es-DO', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
+
+  const obtenerEstado = (estado) => {
+    if (estado === 'Pagada') return 'factura-estado pagada';
+    if (estado === 'Vencida') return 'factura-estado vencida';
+    return 'factura-estado pendiente';
+  };
+
+  const pagarFactura = (factura) => {
+    // Simulación visual: todavía no modifica la factura en el backend.
+    alert(
+      `Pago simulado de la factura ${factura.numeroFactura}.\n` +
+      `Importe: $${formatearMonto(factura.monto)}`
+    );
+  };
+
+  const pendientes = facturas.filter(
+    (f) => f.estado !== 'Pagada' && f.estado !== 'Vencida'
+  );
+
+  const vencidas = facturas.filter((f) => f.estado === 'Vencida');
+
+  const totalPendiente = facturas
+    .filter((f) => f.estado !== 'Pagada')
+    .reduce((total, f) => total + Number(f.monto ?? 0), 0);
+
   return (
-    <div className="min-h-screen bg-[#F4F6F9] text-[#0F172A] p-4 md:p-8 font-sans">
-      <header className="mb-8 border-b border-slate-200 pb-4 flex justify-between items-end">
+    <div className="facturas-page">
+      <header className="facturas-header">
         <div>
-          <span className="font-mono text-xs text-amber-600 tracking-wider uppercase">
-            Módulo Financiero // Lumora
+          <span className="facturas-eyebrow">
+            Módulo financiero / Lumora
           </span>
-          <h1 className="text-2xl font-bold tracking-tight mt-1">Historial de Facturación</h1>
+          <h1>Historial de facturación</h1>
+          <p>Consulta tus comprobantes y el estado de tus pagos.</p>
         </div>
+
         <button
+          type="button"
+          className="facturas-back-button"
           onClick={() => navigate('/inicio')}
-          className="bg-white hover:bg-slate-50 border border-slate-200 font-mono text-xs px-3.5 py-2 rounded transition-colors"
         >
-          ← Volver al Panel
+          <span aria-hidden="true">←</span> Volver al panel
         </button>
       </header>
 
-      <main className="bg-white border border-slate-200 rounded-md overflow-hidden shadow-xs">
-        <div className="p-4 border-b border-slate-100 bg-slate-50/50">
-          <h3 className="text-xs font-mono text-slate-500 uppercase tracking-wider">
-            Listado General de Comprobantes
-          </h3>
+      <section className="facturas-resumen">
+        <article className="factura-resumen-card">
+          <span className="resumen-label">Total de facturas</span>
+          <strong>{facturas.length}</strong>
+          <span className="resumen-detail">Comprobantes registrados</span>
+        </article>
+
+        <article className="factura-resumen-card">
+          <span className="resumen-label">Facturas pendientes</span>
+          <strong>{pendientes.length}</strong>
+          <span className="resumen-detail">Esperando pago</span>
+        </article>
+
+        <article className="factura-resumen-card">
+          <span className="resumen-label">Facturas vencidas</span>
+          <strong>{vencidas.length}</strong>
+          <span className="resumen-detail">Requieren atención</span>
+        </article>
+
+        <article className="factura-resumen-card factura-resumen-destacada">
+          <span className="resumen-label">Saldo por pagar</span>
+          <strong>${formatearMonto(totalPendiente)}</strong>
+          <span className="resumen-detail">
+            Importe no pagado, incluidas las vencidas
+          </span>
+        </article>
+      </section>
+
+      <main className="facturas-panel">
+        <div className="facturas-panel-header">
+          <div>
+            <h2>Mis facturas</h2>
+            <p>Listado de comprobantes asociados a tus contratos.</p>
+          </div>
+
+          <span className="facturas-count">
+            {facturas.length} registros
+          </span>
         </div>
 
         {loading ? (
-          <div className="p-8 font-mono text-xs text-slate-400 text-center">Consultando registros...</div>
+          <div className="facturas-mensaje">
+            <span className="facturas-spinner" />
+            Consultando registros...
+          </div>
         ) : facturas.length === 0 ? (
-          <div className="p-8 font-mono text-xs text-slate-400 text-center">No hay facturas registradas.</div>
+          <div className="facturas-mensaje">
+            <span className="facturas-empty-icon">▤</span>
+            <h3>No hay facturas registradas</h3>
+            <p>
+              Cuando existan comprobantes asociados a tus suministros,
+              aparecerán en esta sección.
+            </p>
+          </div>
         ) : (
-          <div className="divide-y divide-slate-100">
+          <div className="facturas-lista">
             {facturas.map((fac) => (
-              <div key={fac.id} className="p-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 hover:bg-slate-50/50 transition-colors">
-                <div>
-                  <div className="flex items-center gap-3">
-                    <span className="font-mono font-semibold text-sm">{fac.numeroFactura}</span>
-                    <span className={`font-mono text-[10px] px-2 py-0.5 rounded ${
-                      fac.estado === 'Pagada' ? 'bg-emerald-100 text-emerald-800' :
-                      fac.estado === 'Vencida' ? 'bg-red-100 text-red-800' : 'bg-amber-100 text-amber-800'
-                    }`}>
-                      {fac.estado}
-                    </span>
+              <article className="factura-item" key={fac.id}>
+                <div className="factura-identificacion">
+                  <div className="factura-icono" aria-hidden="true">
+                    ▤
                   </div>
-                  <p className="text-xs text-slate-500 font-mono mt-1">
-                    Contrato: {fac.numeroContrato} — {fac.direccion}
-                  </p>
+
+                  <div className="factura-info">
+                    <div className="factura-titulo-linea">
+                      <h3>{fac.numeroFactura}</h3>
+                      <span className={obtenerEstado(fac.estado)}>
+                        {fac.estado || 'Pendiente'}
+                      </span>
+                    </div>
+
+                    <p className="factura-contrato">
+                      Contrato: {fac.numeroContrato}
+                    </p>
+
+                    <p className="factura-direccion">
+                      {fac.direccion}
+                    </p>
+                  </div>
                 </div>
 
-                <div className="flex items-center gap-6 w-full md:w-auto justify-between md:justify-end">
-                  <div className="text-right">
-                    <span className="font-mono text-xs text-slate-400 block">Monto a Pagar</span>
-                    <span className="font-mono font-bold text-base">${fac.monto.toFixed(2)}</span>
+                <div className="factura-acciones">
+                  <div className="factura-monto">
+                    <span>Monto de la factura</span>
+                    <strong>${formatearMonto(fac.monto)}</strong>
                   </div>
+
                   {fac.estado !== 'Pagada' && (
-                    <button className="bg-slate-900 hover:bg-slate-800 text-white font-mono text-xs px-3 py-1.5 rounded transition-colors">
-                      Pagar Simulado
+                    <button
+                      type="button"
+                      className="factura-pagar-button"
+                      onClick={() => pagarFactura(fac)}
+                    >
+                      Pagar factura <span aria-hidden="true">→</span>
                     </button>
                   )}
                 </div>
-              </div>
+              </article>
             ))}
           </div>
         )}
+
+        <footer className="facturas-panel-footer">
+          Los pagos de esta versión son demostrativos y no procesan
+          transacciones reales.
+        </footer>
       </main>
     </div>
   );

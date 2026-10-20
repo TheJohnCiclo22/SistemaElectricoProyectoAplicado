@@ -1,0 +1,795 @@
+
+/* ==============================
+   Base del panel Lumora
+   ============================== */
+
+.home-page {
+  --color-primary: #2457c5;
+  --color-primary-dark: #19449f;
+  --color-text: #17243a;
+  --color-muted: #758198;
+  --color-border: #e3e8f0;
+  --color-background: #f5f7fb;
+  --color-accent: #f2ad39;
+
+  min-height: 100vh;
+  padding: 36px clamp(18px, 4vw, 56px) 20px;
+  background: var(--color-background);
+  color: var(--color-text);
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+}
+
+.home-page *,
+.home-page *::before,
+.home-page *::after {
+  box-sizing: border-box;
+}
+
+.home-page button,
+.home-page input,
+.home-page select,
+.home-page textarea {
+  font: inherit;
+}
+
+.home-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 28px;
+  padding-bottom: 28px;
+  margin-bottom: 26px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.home-heading {
+  min-width: 0;
+}
+
+.brand-logo-small {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 22px;
+  font-size: 20px;
+  font-weight: 750;
+  letter-spacing: -0.6px;
+}
+
+.brand-symbol {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: var(--color-primary);
+  color: #fff;
+  font-size: 18px;
+}
+
+.home-eyebrow,
+.section-eyebrow {
+  margin: 0 0 7px;
+  color: var(--color-primary);
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
+}
+
+.home-heading h1 {
+  margin: 0;
+  font-size: clamp(27px, 3vw, 35px);
+  font-weight: 750;
+  letter-spacing: -1.1px;
+}
+
+.home-subtitle {
+  margin: 9px 0 0;
+  color: var(--color-muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.home-actions {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.select-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.select-wrapper label {
+  color: var(--color-muted);
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.supply-select,
+.form-control {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 9px;
+  background: #fff;
+  color: var(--color-text);
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.supply-select {
+  min-width: 175px;
+  padding: 11px 12px;
+  font-size: 13px;
+}
+
+.supply-select:focus,
+.form-control:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgb(36 87 197 / 12%);
+}
+
+.primary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 13px;
+  min-height: 42px;
+  padding: 11px 16px;
+  border: 1px solid var(--color-primary);
+  border-radius: 9px;
+  background: var(--color-primary);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
+}
+
+.primary-button:hover:not(:disabled) {
+  background: var(--color-primary-dark);
+  box-shadow: 0 4px 12px rgb(36 87 197 / 16%);
+}
+
+.primary-button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.primary-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* ==============================
+   Tarjeta del suministro
+   ============================== */
+
+.supply-card {
+  display: flex;
+  align-items: center;
+  gap: 17px;
+  padding: 22px 24px;
+  margin-bottom: 25px;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 3px 12px rgb(26 43 76 / 3%);
+}
+
+.supply-icon {
+  display: grid;
+  flex: 0 0 48px;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 13px;
+  background: #eaf0ff;
+  color: var(--color-primary);
+}
+
+.supply-information {
+  flex: 1;
+  min-width: 0;
+}
+
+.supply-information h2 {
+  overflow-wrap: anywhere;
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.25px;
+}
+
+.supply-sector {
+  margin: 6px 0 0;
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+.contract-information {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-left: 22px;
+  border-left: 1px solid var(--color-border);
+}
+
+.contract-information span {
+  color: var(--color-muted);
+  font-size: 11px;
+}
+
+.contract-information strong {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+/* ==============================
+   Distribución principal
+   ============================== */
+
+.dashboard-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.9fr) minmax(280px, 1fr);
+  align-items: start;
+  gap: 24px;
+}
+
+.dashboard-main,
+.dashboard-sidebar,
+.reports-section {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  min-width: 0;
+}
+
+.panel {
+  min-width: 0;
+  padding: 23px;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 3px 12px rgb(26 43 76 / 3%);
+}
+
+.panel-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.panel-heading h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 720;
+  letter-spacing: -0.4px;
+}
+
+.panel-description {
+  margin: 7px 0 0;
+  color: var(--color-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.unit-badge,
+.count-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  min-width: 34px;
+  min-height: 29px;
+  padding: 5px 9px;
+  border: 1px solid #dce6ff;
+  border-radius: 8px;
+  background: #f1f5ff;
+  color: var(--color-primary);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* ==============================
+   Gráfico de consumo
+   ============================== */
+
+.consumption-chart-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  height: 165px;
+  padding: 24px 4px 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.consumption-bar-column {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  justify-content: center;
+  min-width: 0;
+  height: 100%;
+}
+
+.consumption-bar {
+  width: 100%;
+  min-height: 3px;
+  border-radius: 5px 5px 0 0;
+  background: #81a6f8;
+  transition: height 0.3s ease, background 0.2s;
+}
+
+.consumption-bar-column:hover .consumption-bar {
+  background: var(--color-primary);
+}
+
+.consumption-tooltip {
+  position: absolute;
+  z-index: 2;
+  bottom: calc(100% + 7px);
+  left: 50%;
+  visibility: hidden;
+  padding: 7px 9px;
+  border-radius: 6px;
+  background: #17243a;
+  color: #fff;
+  font-size: 11px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 4px);
+  transition: opacity 0.15s, transform 0.15s;
+}
+
+.consumption-bar-column:hover .consumption-tooltip {
+  visibility: visible;
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.chart-axis-labels {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 11px;
+  color: var(--color-muted);
+  font-size: 11px;
+}
+
+.chart-legend {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 22px;
+  color: var(--color-muted);
+  font-size: 11px;
+}
+
+.legend-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 3px;
+  background: #81a6f8;
+}
+
+.empty-message {
+  margin: 0;
+  padding: 19px 0;
+  color: var(--color-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* ==============================
+   Formulario de incidencias
+   ============================== */
+
+.report-heading-icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: #fff5e4;
+  color: #a9680c;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.form-field label {
+  color: #344158;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.form-control {
+  padding: 11px 12px;
+  font-size: 13px;
+}
+
+.form-textarea {
+  min-height: 105px;
+  resize: vertical;
+  line-height: 1.55;
+}
+
+.form-control::placeholder {
+  color: #a0a9b9;
+}
+
+.field-hint {
+  color: var(--color-muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.report-submit {
+  width: 100%;
+  margin-top: 2px;
+}
+
+/* ==============================
+   Historial de incidencias
+   ============================== */
+
+.report-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.report-item {
+  padding: 15px 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.report-item:first-child {
+  padding-top: 0;
+  border-top: none;
+}
+
+.report-item:last-child {
+  padding-bottom: 0;
+}
+
+.report-item-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.report-item-header h3 {
+  margin: 2px 0 0;
+  font-size: 13px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.status-badge {
+  display: inline-block;
+  flex-shrink: 0;
+  padding: 5px 8px;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.status-pending {
+  background: #fff3d8;
+  color: #925b08;
+}
+
+.status-resolved {
+  background: #e1f7ec;
+  color: #177447;
+}
+
+.report-description {
+  margin: 10px 0 0;
+  color: #5f6b80;
+  font-size: 12px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.follow-up-note {
+  padding: 11px;
+  margin-top: 12px;
+  border: 1px solid #dce7ff;
+  border-radius: 8px;
+  background: #f4f7ff;
+  color: #2852a0;
+}
+
+.follow-up-note strong {
+  font-size: 11px;
+}
+
+.follow-up-note p {
+  margin: 5px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* ==============================
+   Avisos operativos
+   ============================== */
+
+.notice-indicator {
+  width: 9px;
+  height: 9px;
+  flex-shrink: 0;
+  margin-top: 5px;
+  border-radius: 50%;
+  background: #20a46b;
+  box-shadow: 0 0 0 4px #e4f7ed;
+}
+
+.notices-intro {
+  margin-top: -9px;
+  margin-bottom: 20px;
+}
+
+.notice-empty {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px 0 3px;
+}
+
+.notice-empty-icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #e4f7ed;
+  color: #177447;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.notice-empty p {
+  margin: 4px 0 0;
+  color: var(--color-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.notice-list {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.notice-item {
+  padding: 15px;
+  border: 1px solid #f0dfb8;
+  border-radius: 10px;
+  background: #fffaf0;
+}
+
+.notice-item-header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 9px;
+}
+
+.notice-item h3 {
+  margin: 0;
+  color: #614316;
+  font-size: 13px;
+  font-weight: 750;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.notice-sector {
+  display: inline-block;
+  max-width: 100%;
+  padding: 5px 7px;
+  border-radius: 5px;
+  background: #f9edcf;
+  color: #795820;
+  font-size: 10px;
+  overflow-wrap: anywhere;
+}
+
+.notice-item > p {
+  margin: 12px 0 0;
+  color: #785e36;
+  font-size: 12px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+/* ==============================
+   Carga, vacío y pie de página
+   ============================== */
+
+.loading-screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  min-height: 100vh;
+  background: var(--color-background);
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+.loading-screen p {
+  margin: 0;
+}
+
+.loading-spinner {
+  width: 29px;
+  height: 29px;
+  border: 3px solid #dce6ff;
+  border-top-color: var(--color-primary);
+  border-radius: 50%;
+  animation: lumora-spin 0.8s linear infinite;
+}
+
+@keyframes lumora-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.empty-state {
+  max-width: 520px;
+  margin: 70px auto;
+  padding: 35px;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: #fff;
+  text-align: center;
+}
+
+.empty-state-icon {
+  margin-bottom: 15px;
+  color: var(--color-primary);
+  font-size: 34px;
+}
+
+.empty-state h2 {
+  margin: 0;
+  font-size: 19px;
+}
+
+.empty-state p {
+  margin: 12px 0 0;
+  color: var(--color-muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.home-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  margin-top: 36px;
+  padding-top: 19px;
+  border-top: 1px solid var(--color-border);
+  color: var(--color-muted);
+  font-size: 11px;
+}
+
+/* ==============================
+   Diseño adaptable
+   ============================== */
+
+@media (max-width: 950px) {
+  .dashboard-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dashboard-sidebar {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  }
+}
+
+@media (max-width: 650px) {
+  .home-page {
+    padding: 22px 15px 18px;
+  }
+
+  .home-header {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 22px;
+  }
+
+  .brand-logo-small {
+    margin-bottom: 18px;
+  }
+
+  .home-actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .supply-select {
+    width: 100%;
+  }
+
+  .home-actions .primary-button {
+    width: 100%;
+  }
+
+  .supply-card {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    padding: 18px;
+  }
+
+  .supply-icon {
+    width: 42px;
+    height: 42px;
+    flex-basis: 42px;
+  }
+
+  .supply-information h2 {
+    font-size: 15px;
+  }
+
+  .contract-information {
+    width: 100%;
+    padding: 13px 0 0;
+    border-top: 1px solid var(--color-border);
+    border-left: none;
+  }
+
+  .panel {
+    padding: 18px;
+  }
+
+  .panel-heading h2 {
+    font-size: 16px;
+  }
+
+  .consumption-chart-bars {
+    gap: 5px;
+    height: 140px;
+  }
+
+  .home-footer {
+    flex-direction: column;
+    line-height: 1.5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loading-spinner {
+    animation: none;
+  }
+
+  .primary-button,
+  .consumption-bar,
+  .consumption-tooltip {
+    transition: none;
+  }
+}

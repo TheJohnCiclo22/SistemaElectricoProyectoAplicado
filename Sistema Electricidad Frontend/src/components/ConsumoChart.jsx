@@ -1,46 +1,75 @@
-import React from 'react';
-
 export default function ConsumoChart({ consumos = [] }) {
   if (!consumos.length) {
-    return <p className="text-xs font-mono text-slate-400">Sin datos de lectura registrados.</p>;
+    return (
+      <section className="panel consumption-panel">
+        <div className="panel-heading">
+          <div>
+            <p className="section-eyebrow">Historial energético</p>
+            <h2>Consumo eléctrico</h2>
+          </div>
+        </div>
+
+        <p className="empty-message">
+          Todavía no hay datos de consumo registrados.
+        </p>
+      </section>
+    );
   }
 
-  // Obtener el consumo máximo para escalar la altura relativa de las barras
-  const maxKwh = Math.max(...consumos.map((c) => c.kilovatiosHora), 1);
+  const valores = consumos.map(
+    (c) => Number(c.kilovatiosHora) || 0
+  );
+  const maxKwh = Math.max(...valores, 1);
 
   return (
-    <div className="bg-slate-50 border border-slate-200 p-4 rounded-md">
-      <div className="flex justify-between items-center mb-4">
-        <h4 className="text-xs font-mono text-slate-500 uppercase tracking-wider">
-          Telemetría // Historial de Consumo (kWh)
-        </h4>
-        <span className="text-xs font-mono text-slate-400">12 Meses</span>
+    <section className="panel consumption-panel">
+      <div className="panel-heading">
+        <div>
+          <p className="section-eyebrow">Historial energético</p>
+          <h2>Consumo eléctrico</h2>
+          <p className="panel-description">
+            Evolución de tu consumo mensual en kWh.
+          </p>
+        </div>
+
+        <span className="unit-badge">kWh</span>
       </div>
 
-      <div className="h-32 flex items-end gap-1.5 pt-4 border-b border-slate-200 pb-1">
-        {consumos.map((c, i) => {
-          const alturaPct = (c.kilovatiosHora / maxKwh) * 100;
-          return (
-            <div key={i} className="flex-1 flex flex-col items-center group relative">
-              {/* Tooltip al pasar el mouse */}
-              <div className="absolute -top-8 hidden group-hover:flex bg-slate-800 text-white font-mono text-[10px] px-1.5 py-0.5 rounded z-10 whitespace-nowrap shadow-sm">
-                {c.kilovatiosHora} kWh (${c.costoEstimado})
-              </div>
+      <div
+        className="consumption-chart-bars"
+        role="img"
+        aria-label="Gráfico de barras del consumo eléctrico por mes"
+      >
+        {consumos.map((consumo, i) => {
+          const valor = valores[i];
+          const alturaPct = (valor / maxKwh) * 100;
 
-              {/* Barra */}
+          return (
+            <div className="consumption-bar-column" key={i}>
+              <span className="consumption-tooltip">
+                {valor} kWh
+                {consumo.costoEstimado != null &&
+                  ` · $${consumo.costoEstimado}`}
+              </span>
+
               <div
+                className="consumption-bar"
                 style={{ height: `${alturaPct}%` }}
-                className="w-full bg-amber-500/80 group-hover:bg-amber-500 transition-all rounded-t-xs"
               />
             </div>
           );
         })}
       </div>
 
-      <div className="flex justify-between mt-2 font-mono text-[10px] text-slate-400">
+      <div className="chart-axis-labels">
         <span>Mes {consumos[0]?.mes}</span>
         <span>Mes {consumos[consumos.length - 1]?.mes}</span>
       </div>
-    </div>
+
+      <div className="chart-legend">
+        <span className="legend-dot" />
+        Consumo registrado
+      </div>
+    </section>
   );
 }

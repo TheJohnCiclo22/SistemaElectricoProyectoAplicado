@@ -1,0 +1,444 @@
+
+.facturas-page {
+  min-height: 100vh;
+  padding: 32px;
+  background: #f4f6f9;
+  color: #0f172a;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.facturas-page * {
+  box-sizing: border-box;
+}
+
+.facturas-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  padding-bottom: 24px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid #dce3ec;
+}
+
+.facturas-eyebrow {
+  display: block;
+  margin-bottom: 8px;
+  color: #b7791f;
+  font-family: Consolas, monospace;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.facturas-header h1 {
+  margin: 0;
+  font-size: 28px;
+  line-height: 1.3;
+  letter-spacing: -0.6px;
+}
+
+.facturas-header p {
+  margin: 8px 0 0;
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.facturas-back-button {
+  flex-shrink: 0;
+  padding: 11px 15px;
+  border: 1px solid #dce3ec;
+  border-radius: 7px;
+  background: #fff;
+  color: #334155;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.facturas-back-button:hover {
+  background: #f8fafc;
+  border-color: #94a3b8;
+}
+
+.facturas-resumen {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.factura-resumen-card {
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.resumen-label {
+  display: block;
+  margin-bottom: 14px;
+  color: #475569;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.factura-resumen-card strong {
+  display: block;
+  overflow-wrap: anywhere;
+  color: #0f172a;
+  font-size: 28px;
+  line-height: 1.25;
+  font-weight: 700;
+}
+
+.resumen-detail {
+  display: block;
+  margin-top: 8px;
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.factura-resumen-destacada {
+  border-color: #f2d5a0;
+  background: #fffbf2;
+}
+
+.factura-resumen-destacada strong {
+  color: #92400e;
+  font-size: 24px;
+}
+
+.facturas-panel {
+  overflow: hidden;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgb(15 23 42 / 3%);
+}
+
+.facturas-panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 22px 24px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.facturas-panel-header h2 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.facturas-panel-header p {
+  margin: 6px 0 0;
+  color: #64748b;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.facturas-count {
+  flex-shrink: 0;
+  padding: 6px 10px;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  background: #f8fafc;
+  color: #475569;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.facturas-lista {
+  display: flex;
+  flex-direction: column;
+}
+
+.factura-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  padding: 22px 24px;
+  border-bottom: 1px solid #edf0f5;
+  transition: background 0.2s;
+}
+
+.factura-item:last-child {
+  border-bottom: none;
+}
+
+.factura-item:hover {
+  background: #fafbfd;
+}
+
+.factura-identificacion {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.factura-icono {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #e2e8f0;
+  border-radius: 9px;
+  background: #f8fafc;
+  color: #475569;
+  font-size: 22px;
+}
+
+.factura-info {
+  min-width: 0;
+}
+
+.factura-titulo-linea {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.factura-titulo-linea h3 {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.factura-estado {
+  display: inline-block;
+  padding: 5px 8px;
+  border-radius: 5px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.factura-estado.pagada {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.factura-estado.vencida {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.factura-estado.pendiente {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.factura-contrato {
+  margin: 9px 0 0;
+  color: #475569;
+  font-size: 12px;
+}
+
+.factura-direccion {
+  margin: 5px 0 0;
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.factura-acciones {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 24px;
+  flex-shrink: 0;
+}
+
+.factura-monto {
+  text-align: right;
+}
+
+.factura-monto span {
+  display: block;
+  margin-bottom: 5px;
+  color: #64748b;
+  font-size: 11px;
+}
+
+.factura-monto strong {
+  color: #0f172a;
+  font-family: Consolas, monospace;
+  font-size: 19px;
+}
+
+.factura-pagar-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  border: 1px solid #0f172a;
+  border-radius: 7px;
+  background: #0f172a;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.factura-pagar-button:hover {
+  background: #263449;
+  transform: translateY(-1px);
+}
+
+.factura-mensaje {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 220px;
+  padding: 32px 20px;
+  color: #475569;
+  text-align: center;
+  font-size: 13px;
+}
+
+.factura-mensaje h3 {
+  margin: 12px 0 0;
+  color: #1e293b;
+  font-size: 15px;
+}
+
+.factura-mensaje p {
+  max-width: 400px;
+  margin: 8px 0 0;
+  color: #64748b;
+  line-height: 1.6;
+}
+
+.facturas-empty-icon {
+  color: #64748b;
+  font-size: 32px;
+}
+
+.facturas-spinner {
+  width: 25px;
+  height: 25px;
+  border: 3px solid #e2e8f0;
+  border-top-color: #d97706;
+  border-radius: 50%;
+  animation: facturas-girar 0.8s linear infinite;
+}
+
+@keyframes facturas-girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.facturas-panel-footer {
+  padding: 14px 24px;
+  border-top: 1px solid #e2e8f0;
+  background: #f8fafc;
+  color: #64748b;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+@media (max-width: 1000px) {
+  .facturas-resumen {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .factura-item {
+    align-items: flex-start;
+  }
+
+  .factura-acciones {
+    gap: 14px;
+  }
+}
+
+@media (max-width: 650px) {
+  .facturas-page {
+    padding: 20px 14px;
+  }
+
+  .facturas-header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .facturas-header h1 {
+    font-size: 23px;
+  }
+
+  .facturas-resumen {
+    gap: 10px;
+  }
+
+  .factura-resumen-card {
+    padding: 15px;
+  }
+
+  .factura-resumen-card strong {
+    font-size: 23px;
+  }
+
+  .factura-resumen-destacada strong {
+    font-size: 20px;
+  }
+
+  .facturas-panel-header {
+    align-items: flex-start;
+    padding: 18px 15px;
+  }
+
+  .factura-item {
+    flex-direction: column;
+    gap: 18px;
+    padding: 18px 15px;
+  }
+
+  .factura-acciones {
+    justify-content: space-between;
+    width: 100%;
+    gap: 12px;
+  }
+
+  .factura-monto strong {
+    font-size: 17px;
+  }
+
+  .factura-pagar-button {
+    padding: 10px;
+  }
+
+  .facturas-panel-footer {
+    padding: 14px 15px;
+  }
+}
+
+@media (max-width: 360px) {
+  .facturas-resumen {
+    grid-template-columns: 1fr;
+  }
+
+  .factura-acciones {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .factura-monto {
+    text-align: left;
+  }
+}

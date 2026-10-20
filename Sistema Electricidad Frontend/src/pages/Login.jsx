@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import './Login.css';
 
 function Login() {
   const [email, setEmail] = useState('');
@@ -8,46 +9,99 @@ function Login() {
 
   const handleLogin = (e) => {
     e.preventDefault();
-    // Aquí puedes validar luego con el backend, por ahora simulamos el ingreso exitoso
-    if (email && password) {
-      navigate('/inicio'); // Redirige al panel principal
-    } else {
-      alert('Por favor ingresa tus datos');
+
+    // Inicio de sesión simulado: aún no valida con el backend.
+    if (email.trim() && password) {
+      navigate('/inicio');
     }
   };
 
   return (
-    <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh', backgroundColor: '#f4f6f9' }}>
-      <form onSubmit={handleLogin} style={{ background: 'white', padding: '30px', borderRadius: '8px', boxShadow: '0 4px 10px rgba(0,0,0,0.1)', width: '300px' }}>
-        <h2 style={{ textAlign: 'center', marginBottom: '20px' }}>Portal Eléctrico</h2>
-        
-        <div style={{ marginBottom: '15px' }}>
-          <label style={{ display: 'block', marginBottom: '5px' }}>Correo:</label>
-          <input 
-            type="email" 
-            value={email} 
-            onChange={(e) => setEmail(e.target.value)} 
-            style={{ width: '100%', padding: '8px', boxSizing: 'border-box' }}
-            placeholder="usuario@correo.com"
-          />
-        </div>
+    <main className="login-page">
+      <section className="login-brand">
+        <div className="brand-content">
+          <a className="brand-logo" href="/" aria-label="Lumora, inicio">
+            <span className="brand-icon">ϟ</span>
+            <span>Lumora</span>
+          </a>
 
-        <div style={{ marginBottom: '20px' }}>
-          <label style={{ display: 'block', marginBottom: '5px' }}>Contraseña:</label>
-          <input 
-            type="password" 
-            value={password} 
-            onChange={(e) => setPassword(e.target.value)} 
-            style={{ width: '100%', padding: '8px', boxSizing: 'border-box' }}
-            placeholder="********"
-          />
-        </div>
+          <div className="brand-message">
+            <span className="brand-eyebrow">
+              ENERGÍA · CONEXIÓN · CONFIANZA
+            </span>
 
-        <button type="submit" style={{ width: '100%', padding: '10px', backgroundColor: '#007bff', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }}>
-          Iniciar Sesión
-        </button>
-      </form>
-    </div>
+            <h1>Tu energía,<br />bajo control.</h1>
+
+            <p>
+              Gestiona tu suministro eléctrico, consulta tu consumo
+              y mantente informado desde un solo lugar.
+            </p>
+          </div>
+
+          <div className="brand-footer">
+            <span className="status-dot" />
+            Tu espacio de gestión eléctrica
+          </div>
+        </div>
+      </section>
+
+      <section className="login-form-area">
+        <div className="login-card">
+          <div className="mobile-brand">
+            <span className="brand-icon">ϟ</span>
+            <span>Lumora</span>
+          </div>
+
+          <div className="form-heading">
+            <span className="form-eyebrow">PORTAL DE CLIENTES</span>
+            <h2>Bienvenido de nuevo</h2>
+            <p>Introduce tus datos para acceder a tu cuenta.</p>
+          </div>
+
+          <form onSubmit={handleLogin}>
+            <div className="login-field">
+              <label htmlFor="email">Correo electrónico</label>
+              <input
+                id="email"
+                type="email"
+                autoComplete="username"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="nombre@correo.com"
+                required
+              />
+            </div>
+
+            <div className="login-field">
+              <label htmlFor="password">Contraseña</label>
+              <input
+                id="password"
+                type="password"
+                autoComplete="current-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Introduce tu contraseña"
+                required
+              />
+            </div>
+
+            <button className="login-button" type="submit">
+              Acceder a mi cuenta
+              <span aria-hidden="true">→</span>
+            </button>
+          </form>
+
+          <div className="login-security">
+            <span className="security-icon">⌑</span>
+            <p>Acceso al portal de gestión de tu suministro.</p>
+          </div>
+
+          <p className="login-legal">
+            Lumora · Portal de gestión eléctrica
+          </p>
+        </div>
+      </section>
+    </main>
   );
 }
 

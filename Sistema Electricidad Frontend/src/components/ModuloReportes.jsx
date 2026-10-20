@@ -1,5 +1,8 @@
-import React, { useState, useEffect } from 'react';
-import { getReportesBySuministro, crearReporte } from '../services/api';
+import { useState, useEffect } from 'react';
+import {
+  getReportesBySuministro,
+  crearReporte,
+} from '../services/api';
 
 export default function ModuloReportes({ suministroId }) {
   const [reportes, setReportes] = useState([]);
@@ -9,9 +12,12 @@ export default function ModuloReportes({ suministroId }) {
 
   const cargarReportes = () => {
     if (!suministroId) return;
+
     getReportesBySuministro(suministroId)
       .then(setReportes)
-      .catch((err) => console.error('Error al cargar reportes:', err));
+      .catch((err) =>
+        console.error('Error al cargar reportes:', err)
+      );
   };
 
   useEffect(() => {
@@ -20,17 +26,20 @@ export default function ModuloReportes({ suministroId }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
     if (!descripcion.trim()) return;
 
     setEnviando(true);
+
     try {
       await crearReporte({
         suministroId,
         tipo,
-        descripcion,
+        descripcion: descripcion.trim(),
         estado: 'EnRevision',
         fechaCreacion: new Date().toISOString(),
       });
+
       setDescripcion('');
       cargarReportes();
     } catch (err) {
@@ -41,85 +50,116 @@ export default function ModuloReportes({ suministroId }) {
   };
 
   return (
-    <div className="space-y-6">
-      {/* Formulario de creación */}
-      <form onSubmit={handleSubmit} className="bg-white border border-slate-200 p-5 rounded-md">
-        <h3 className="text-sm font-semibold mb-3 tracking-tight">Crear Incidencia de Servicio</h3>
-
-        <div className="space-y-3">
+    <div className="reports-section">
+      <form className="panel report-form" onSubmit={handleSubmit}>
+        <div className="panel-heading">
           <div>
-            <label className="block text-xs font-mono text-slate-500 uppercase mb-1">
-              Tipo de Evento
-            </label>
-            <select
-              value={tipo}
-              onChange={(e) => setTipo(e.target.value)}
-              className="w-full bg-slate-50 border border-slate-200 text-xs p-2 rounded font-mono focus:outline-none focus:border-amber-500"
-            >
-              <option value="Averia">Avería / Sin Luz</option>
-              <option value="FluctuacionVoltaje">Fluctuación de Voltaje</option>
-              <option value="MedidorDañado">Problema en Medidor</option>
-            </select>
+            <p className="section-eyebrow">Atención al cliente</p>
+            <h2>Reportar una incidencia</h2>
+            <p className="panel-description">
+              Informa de problemas relacionados con tu suministro.
+            </p>
           </div>
 
-          <div>
-            <label className="block text-xs font-mono text-slate-500 uppercase mb-1">
-              Descripción del Problema
-            </label>
-            <textarea
-              rows={3}
-              value={descripcion}
-              onChange={(e) => setDescripcion(e.target.value)}
-              placeholder="Detalla lo ocurrido en la zona..."
-              className="w-full bg-slate-50 border border-slate-200 text-xs p-2.5 rounded font-sans focus:outline-none focus:border-amber-500"
-            />
-          </div>
-
-          <button
-            type="submit"
-            disabled={enviando || !descripcion.trim()}
-            className="w-full bg-slate-900 hover:bg-slate-800 text-white font-mono text-xs py-2 px-4 rounded transition-colors disabled:opacity-50"
-          >
-            {enviando ? 'REGISTRANDO...' : 'TRANSMITIR REPORTE'}
-          </button>
+          <span className="report-heading-icon" aria-hidden="true">
+            !
+          </span>
         </div>
+
+        <div className="form-field">
+          <label htmlFor="report-type">Tipo de incidencia</label>
+
+          <select
+            id="report-type"
+            value={tipo}
+            onChange={(e) => setTipo(e.target.value)}
+            className="form-control"
+          >
+            <option value="Averia">Avería / Sin luz</option>
+            <option value="FluctuacionVoltaje">
+              Fluctuación de voltaje
+            </option>
+            <option value="MedidorDañado">
+              Problema en el medidor
+            </option>
+          </select>
+        </div>
+
+        <div className="form-field">
+          <label htmlFor="report-description">
+            Descripción del problema
+          </label>
+
+          <textarea
+            id="report-description"
+            rows={4}
+            value={descripcion}
+            onChange={(e) => setDescripcion(e.target.value)}
+            placeholder="Describe lo ocurrido, la ubicación y cualquier detalle relevante..."
+            className="form-control form-textarea"
+          />
+          <span className="field-hint">
+            Proporciona información suficiente para facilitar la revisión.
+          </span>
+        </div>
+
+        <button
+          type="submit"
+          disabled={enviando || !descripcion.trim()}
+          className="primary-button report-submit"
+        >
+          {enviando ? 'Enviando reporte...' : 'Enviar reporte'}
+          {!enviando && <span aria-hidden="true">→</span>}
+        </button>
       </form>
 
-      {/* Historial de reportes */}
-      <div className="bg-white border border-slate-200 p-5 rounded-md">
-        <h3 className="text-xs font-mono text-slate-400 uppercase tracking-wider mb-4">
-          Historial de Incidencias Registradas
-        </h3>
+      <section className="panel report-history">
+        <div className="panel-heading">
+          <div>
+            <p className="section-eyebrow">Seguimiento</p>
+            <h2>Mis incidencias</h2>
+          </div>
+
+          <span className="count-badge">{reportes.length}</span>
+        </div>
 
         {reportes.length === 0 ? (
-          <p className="text-xs text-slate-400 font-mono">No hay tickets registrados.</p>
+          <p className="empty-message">
+            No hay incidencias registradas para este suministro.
+          </p>
         ) : (
-          <div className="space-y-3">
+          <div className="report-list">
             {reportes.map((rep) => (
-              <div key={rep.id} className="border-l-2 border-slate-300 pl-3 py-1 space-y-1">
-                <div className="flex justify-between items-center text-xs">
-                  <span className="font-mono font-semibold">{rep.tipo}</span>
+              <article className="report-item" key={rep.id}>
+                <div className="report-item-header">
+                  <h3>{rep.tipo}</h3>
+
                   <span
-                    className={`font-mono text-[10px] px-1.5 py-0.5 rounded ${
+                    className={`status-badge ${
                       rep.estado === 'Resuelto'
-                        ? 'bg-emerald-100 text-emerald-800'
-                        : 'bg-amber-100 text-amber-800'
+                        ? 'status-resolved'
+                        : 'status-pending'
                     }`}
                   >
                     {rep.estado}
                   </span>
                 </div>
-                <p className="text-xs text-slate-600">{rep.descripcion}</p>
+
+                <p className="report-description">
+                  {rep.descripcion}
+                </p>
+
                 {rep.notaSeguimiento && (
-                  <p className="text-[11px] font-mono text-sky-700 bg-sky-50 p-1.5 rounded border border-sky-100 mt-1">
-                    Nota: {rep.notaSeguimiento}
-                  </p>
+                  <div className="follow-up-note">
+                    <strong>Nota de seguimiento</strong>
+                    <p>{rep.notaSeguimiento}</p>
+                  </div>
                 )}
-              </div>
+              </article>
             ))}
           </div>
         )}
-      </div>
+      </section>
     </div>
   );
 }
