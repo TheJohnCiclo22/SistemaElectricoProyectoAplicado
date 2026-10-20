@@ -3,11 +3,14 @@
     public class Factura
     {
         public int Id { get; set; }
-        public string NumeroContrato { get; set; } = string.Empty;
+        public int SuministroId { get; set; }
+        public Suministro? Suministro { get; set; }
+        public string NumeroFactura { get; set; } = string.Empty;
         public decimal Monto { get; set; }
-        public decimal ConsumoKwh { get; set; }
-        public bool EstaPagada { get; set; }
+        public DateTime FechaEmision { get; set; }
         public DateTime FechaVencimiento { get; set; }
-
+        public string Estado { get; set; } = "Pendiente"; 
     }
+
+    
 }
