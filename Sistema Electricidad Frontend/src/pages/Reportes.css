@@ -1,0 +1,244 @@
+/* --- Estilos para el Módulo de Reportes (Lumora) --- */
+
+.reports-section {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* Paneles (Formulario e Historial) */
+.panel {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 24px;
+  box-shadow: 0 2px 8px rgb(15 23 42 / 3%);
+}
+
+.panel-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+
+
+
+.page-header {
+  display: block !important;
+  margin-bottom: 24px;
+}
+
+.section-eyebrow {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--lumora-acento, #ffa21a);
+  font-family: Consolas, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.panel-heading h2 {
+  margin: 0;
+  color: var(--lumora-tinta, #0d3b45);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.panel-description {
+  margin: 6px 0 0;
+  color: var(--lumora-apagado, #5a6f77);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* Icono del encabezado de formulario */
+.report-heading-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: #fdf6ec;
+  color: var(--lumora-acento, #ffa21a);
+  font-weight: 700;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+/* Campos de Formulario */
+.form-field {
+  margin-bottom: 18px;
+}
+
+.form-field label {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--lumora-tinta, #0d3b45);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.form-control {
+  width: 100%;
+  padding: 11px 14px;
+  border: 1px solid #dce3ec;
+  border-radius: 8px;
+  background: #fff;
+  color: #0f172a;
+  font-family: inherit;
+  font-size: 14px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.form-control:focus {
+  outline: none;
+  border-color: var(--lumora-tinta-2, #14505c);
+  box-shadow: 0 0 0 3px rgba(20, 80, 92, 0.12);
+}
+
+.form-textarea {
+  resize: vertical;
+  min-height: 100px;
+}
+
+.field-hint {
+  display: block;
+  margin-top: 6px;
+  color: var(--lumora-apagado, #5a6f77);
+  font-size: 12px;
+}
+
+/* Botón de envío */
+.primary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  padding: 12px 20px;
+  border: 1px solid var(--lumora-tinta, #0d3b45);
+  border-radius: 8px;
+  background: var(--lumora-tinta, #0d3b45);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.primary-button:hover:not(:disabled) {
+  background: var(--lumora-tinta-2, #14505c);
+  transform: translateY(-1px);
+}
+
+.primary-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Contador e historial */
+.count-badge {
+  padding: 5px 10px;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  background: #f8fafc;
+  color: var(--lumora-apagado, #5a6f77);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.empty-message {
+  margin: 0;
+  color: var(--lumora-apagado, #5a6f77);
+  font-size: 13px;
+  text-align: center;
+  padding: 20px 0;
+}
+
+.report-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.report-item {
+  padding: 18px;
+  border: 1px solid #edf0f5;
+  border-radius: 8px;
+  background: #fafbfd;
+  transition: border-color 0.2s;
+}
+
+.report-item:hover {
+  border-color: #cbd5e1;
+}
+
+.report-item-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.report-item-header h3 {
+  margin: 0;
+  color: var(--lumora-tinta, #0d3b45);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+/* Insignias de estado */
+.status-badge {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.status-resolved {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.status-pending {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.report-description {
+  margin: 0;
+  color: #334155;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.follow-up-note {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 6px;
+  background: #f4f6f9;
+  border-left: 3px solid var(--lumora-tinta-2, #14505c);
+}
+
+.follow-up-note strong {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--lumora-tinta, #0d3b45);
+  font-size: 12px;
+}
+
+.follow-up-note p {
+  margin: 0;
+  color: #475569;
+  font-size: 12px;
+  line-height: 1.4;
+}

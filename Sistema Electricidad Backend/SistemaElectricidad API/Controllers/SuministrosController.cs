@@ -15,7 +15,7 @@ public class SuministrosController : ControllerBase
         _context = context;
     }
 
-    // GET: api/suministros/usuario/2
+    
     [HttpGet("usuario/{usuarioId:int}")]
     public async Task<ActionResult<IEnumerable<SuministroDto>>>
         ObtenerPorUsuario(int usuarioId)

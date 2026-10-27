@@ -1,9 +1,12 @@
 using Microsoft.EntityFrameworkCore;
 using SistemaElectricidad_API.Data;
+using System.Text;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// 1. Configurar CORS para permitir peticiones desde React (Vite: http://localhost:5173)
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowReactApp", policy =>
@@ -14,9 +17,33 @@ builder.Services.AddCors(options =>
     });
 });
 
-// 2. Registrar DbContext con SQL Server
+
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+
+
+builder.Services
+    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.MapInboundClaims = false;
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidateAudience = true,
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true,
+            ValidIssuer = builder.Configuration["Jwt:Issuer"],
+            ValidAudience = builder.Configuration["Jwt:Audience"],
+            IssuerSigningKey = new SymmetricSecurityKey(
+                Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"]!)),
+            NameClaimType = "name",
+            RoleClaimType = "role"
+        };
+    });
+builder.Services.AddAuthorization();
+
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
@@ -24,15 +51,15 @@ builder.Services.AddOpenApi();
 
 var app = builder.Build();
 
-// 3. Aplicar migraciones automáticamente y sembrar datos de prueba
+
 using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
     try
     {
         var context = services.GetRequiredService<AppDbContext>();
-        context.Database.Migrate(); // Crea la BD y aplica las migraciones
-        await DbSeeder.SeedAsync(context); // Inserta los datos iniciales
+        context.Database.Migrate(); 
+        await DbSeeder.SeedAsync(context); 
     }
     catch (Exception ex)
     {
@@ -43,14 +70,14 @@ using (var scope = app.Services.CreateScope())
 
 if (app.Environment.IsDevelopment())
 {
-    app.MapOpenApi(); // Habilita el punto final OpenAPI nativo
+    app.MapOpenApi();
 }
 
 app.UseHttpsRedirection();
 
-// 4. Usar CORS antes de los endpoints
-app.UseCors("AllowReactApp");
 
+app.UseCors("AllowReactApp");
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();

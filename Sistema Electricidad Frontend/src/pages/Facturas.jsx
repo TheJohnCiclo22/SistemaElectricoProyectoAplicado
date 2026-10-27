@@ -1,5 +1,6 @@
 
 import React, { useState, useEffect } from 'react';
+import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import { getSuministrosByUsuario } from '../services/api';
 import './Facturas.css';
@@ -8,9 +9,10 @@ export default function Facturas() {
   const [facturas, setFacturas] = useState([]);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
+  const { usuario } = useAuth();
 
   useEffect(() => {
-    getSuministrosByUsuario(2)
+    getSuministrosByUsuario(usuario.id)
       .then((suministros) => {
         const todasLasFacturas = suministros.flatMap((s) =>
           (s.facturas ?? []).map((f) => ({
@@ -28,7 +30,7 @@ export default function Facturas() {
       .finally(() => {
         setLoading(false);
       });
-  }, []);
+ }, [usuario.id]);
 
   const formatearMonto = (monto) =>
     Number(monto ?? 0).toLocaleString('es-DO', {

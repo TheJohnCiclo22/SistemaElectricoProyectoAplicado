@@ -1,0 +1,105 @@
+/* Navegación y estructura común. Ajusta estas variables a tu paleta. */
+:root {
+  --lumora-tinta: #0d3b45;
+  --lumora-tinta-2: #14505c;
+  --lumora-acento:  #b7791f;;
+  --lumora-apagado: #5a6f77;
+  --lumora-error: #b42318;
+}
+
+.app-nav { background: var(--lumora-tinta); color: #e8f1f0; }
+.app-nav-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  gap: 12px 28px;
+  flex-wrap: wrap;
+}
+
+.page-header h1 {
+  margin: 0 0 8px 0 !important;
+  color: var(--lumora-tinta, #0d3b45) !important;
+  font-size: 32px !important;
+  font-weight: 800 !important;
+  line-height: 1.2 !important; /* <- Esto evita que las líneas se monten unas sobre otras */
+}
+
+h2, .app-contenido h2 {
+  color: var(--lumora-tinta);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+  margin-top: 0;
+  margin-bottom: 12px;
+}
+
+.app-brand { display: inline-flex; align-items: center; gap: 12px; color: #fff; font-weight: 700; font-size: 1.15rem; }
+.app-brand-contenido { display: inline-flex; align-items: center; gap: 10px; }
+.app-etiqueta {
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--lumora-acento);
+  color: var(--lumora-tinta);
+}
+.app-links { display: flex; gap: 8px; }
+.app-links a {
+  padding: 8px 6px;
+  margin: 0 6px;
+  color: #b9d2d3;
+  font-weight: 500;
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+}
+.app-links a:hover { color: #fff; }
+.app-links a.active { color: #fff; border-bottom-color: var(--lumora-acento); }
+.app-derecha { margin-left: auto; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.app-usuario { color: #b9d2d3; font-size: 0.95rem; }
+.app-select {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #fff;
+  border-radius: 10px;
+  padding: 7px 12px;
+  font: inherit;
+}
+.app-select option { color: #172b33; }
+.app-salir {
+  background: none;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #e8f1f0;
+  padding: 7px 14px;
+  border-radius: 10px;
+  font: inherit;
+  cursor: pointer;
+}
+.app-salir:hover { background: rgba(255, 255, 255, 0.1); }
+.app-nav :focus-visible, .atajos :focus-visible { outline: 3px solid var(--lumora-acento); outline-offset: 2px; }
+
+.app-contenido { max-width: 1200px; margin: 0 auto; padding: 32px 24px 56px; }
+.page-header { margin-bottom: 24px; }
+.page-header h1 { margin: 0 0 4px;   color: #1e293b;}
+.page-header p { margin: 0; color: var(--lumora-apagado); }
+.app-error { color: var(--lumora-error); margin: 0 0 16px; }
+.atajos { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; margin-top: 24px; }
+.atajos a { text-decoration: none; }
+.atajo-secundario { color: var(--lumora-tinta-2); font-weight: 600; }
+.app-footer {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px 24px 32px;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  color: var(--lumora-apagado);
+  font-size: 0.9rem;
+}
+
+@media (max-width: 760px) {
+  .app-derecha { margin-left: 0; width: 100%; justify-content: space-between; }
+  .app-contenido { padding: 24px 16px 40px; }
+}
