@@ -4,8 +4,11 @@ import MarcaLumora from '../components/MarcaLumora';
 import '../styles/dashboard.css';
 import '../styles/layout.css';
 
-// Al añadir una sección nueva del panel, agrégala aquí y en App.jsx
-const ENLACES_ADMIN = [{ ruta: '/admin', texto: 'Resumen', fin: true }];
+// Añadimos el enlace para la gestión de facturación/consumos
+const ENLACES_ADMIN = [
+  { ruta: '/admin', texto: 'Resumen', fin: true },
+  { ruta: '/admin/facturacion', texto: 'Emitir Factura', fin: false } // <--- NUEVO ENLACE
+];
 
 export default function AdminLayout() {
   const { usuario, cerrarSesion } = useAuth();

@@ -793,3 +793,18 @@
     transition: none;
   }
 }
+
+.consumption-bar-column:hover .consumption-bar {
+  opacity: 1 !important;
+  background-color: #38bdf8 !important; /* Color sólido al hacer hover */
+}
+
+/* Asegurar que el tooltip sea visible y no interfiera con el mouse */
+.consumption-bar-column {
+  position: relative;
+}
+
+.consumption-bar-column:hover .consumption-tooltip {
+  opacity: 1 !important;
+  visibility: visible !important;
+}

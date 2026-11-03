@@ -16,10 +16,19 @@ export default function ConsumoChart({ consumos = [] }) {
     );
   }
 
+  // Función para convertir el número de mes (1-12) a texto corto
+  const obtenerNombreMes = (mesNumero) => {
+    const meses = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+    return meses[mesNumero - 1] || `Mes ${mesNumero}`;
+  };
+
   const valores = consumos.map(
     (c) => Number(c.kilovatiosHora) || 0
   );
   const maxKwh = Math.max(...valores, 1);
+
+  const primerConsumo = consumos[0];
+  const ultimoConsumo = consumos[consumos.length - 1];
 
   return (
     <section className="panel consumption-panel">
@@ -49,12 +58,16 @@ export default function ConsumoChart({ consumos = [] }) {
               <span className="consumption-tooltip">
                 {valor} kWh
                 {consumo.costoEstimado != null &&
-                  ` · $${consumo.costoEstimado}`}
+                  ` · $${Number(consumo.costoEstimado).toFixed(2)}`}
               </span>
 
+              {/* Se añade color fijo y opacidad 1 para evitar que se ponga transparente al pasar el mouse */}
               <div
                 className="consumption-bar"
-                style={{ height: `${alturaPct}%` }}
+                style={{ 
+                  height: `${alturaPct}%`,
+                  opacity: 1 
+                }}
               />
             </div>
           );
@@ -62,8 +75,12 @@ export default function ConsumoChart({ consumos = [] }) {
       </div>
 
       <div className="chart-axis-labels">
-        <span>Mes {consumos[0]?.mes}</span>
-        <span>Mes {consumos[consumos.length - 1]?.mes}</span>
+        <span>
+          {primerConsumo ? `${obtenerNombreMes(primerConsumo.mes)} ${primerConsumo.anio}` : ''}
+        </span>
+        <span>
+          {ultimoConsumo ? `${obtenerNombreMes(ultimoConsumo.mes)} ${ultimoConsumo.anio}` : ''}
+        </span>
       </div>
 
       <div className="chart-legend">

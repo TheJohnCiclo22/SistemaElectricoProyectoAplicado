@@ -103,3 +103,70 @@ h2, .app-contenido h2 {
   .app-derecha { margin-left: 0; width: 100%; justify-content: space-between; }
   .app-contenido { padding: 24px 16px 40px; }
 }
+
+/* Forzar un fondo sólido y legible en los selectores desplegables */
+select, option {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+}
+
+select option:hover, 
+select option:focus {
+  background-color: #38bdf8 !important;
+  color: #ffffff !important;
+}
+
+.panel form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 600px; /* Limita el ancho para que no se extienda demasiado */
+  margin: 0 auto;   /* Lo centra perfectamente dentro del panel */
+  width: 100%;
+}
+
+/* Filas divididas (ej: Año y Mes) */
+.panel form .form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+/* Estilo unificado para inputs y selects dentro del panel */
+.panel form input,
+.panel form select {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 6px;
+  border: 1px solid #cbd5e1;
+  font-size: 0.95rem;
+  background-color: #ffffff;
+  color: #0f172a;
+  box-sizing: border-box;
+}
+
+/* Efecto de foco limpio */
+.panel form input:focus,
+.panel form select:focus {
+  outline: none;
+  border-color: #0284c7;
+  box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.15);
+}
+
+/* Botón de envío */
+.panel form button[type="submit"] {
+  background-color: #0f172a;
+  color: #ffffff;
+  padding: 12px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 1rem;
+  margin-top: 8px;
+  transition: background-color 0.2s;
+}
+
+.panel form button[type="submit"]:hover {
+  background-color: #1e293b;
+}

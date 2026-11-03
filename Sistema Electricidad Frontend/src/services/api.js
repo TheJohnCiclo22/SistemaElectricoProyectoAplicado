@@ -80,4 +80,14 @@ export const getAvisosActivos = async () => {
   return res.data;
 };
 
+export const registrarConsumoYFactura = async (datos) => {
+  const res = await api.post('/consumos/registrar-consumo-factura', datos);
+  return res.data;
+};
+
+export const getTodosLosSuministros = async () => {
+  const res = await api.get('/suministros');
+  return res.data;
+};
+
 export default api;

@@ -32,8 +32,10 @@ function Modal({ isOpen, onClose, children }) {
           borderRadius: '12px',
           position: 'relative',
           width: '90%',
-          maxWidth: '450px',
+          maxWidth: '550px',
           boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
+          maxHeight: '90vh',
+          overflowY: 'auto'
         }}
         onClick={(e) => e.stopPropagation()}
       >
@@ -64,8 +66,8 @@ export default function Facturas() {
   const [facturas, setFacturas] = useState([]);
   const [loading, setLoading] = useState(true);
   
-  // Estado para controlar la factura seleccionada para el pop-up
   const [facturaSeleccionada, setFacturaSeleccionada] = useState(null);
+  const [filtroBusqueda, setFiltroBusqueda] = useState('');
 
   const navigate = useNavigate();
   const { usuario } = useAuth();
@@ -74,11 +76,31 @@ export default function Facturas() {
     getSuministrosByUsuario(usuario.id)
       .then((suministros) => {
         const todasLasFacturas = suministros.flatMap((s) =>
-          (s.facturas ?? []).map((f) => ({
-            ...f,
-            numeroContrato: s.numeroContrato,
-            direccion: s.direccion,
-          }))
+          (s.facturas ?? []).map((f) => {
+            // Extraer y formatear la fecha correctamente
+            let fechaFormateada = 'N/D';
+
+            if (f.fechaEmision) {
+              const fechaObj = new Date(f.fechaEmision);
+              if (!isNaN(fechaObj)) {
+                // Formato YYYY-MM-DD
+                fechaFormateada = fechaObj.toISOString().split('T')[0];
+              }
+            } else if (f.numeroFactura) {
+              // Respaldo extrayendo de FAC-1002-202609 -> 2026-09-01
+              const match = f.numeroFactura.match(/(\d{4})(\d{2})$/);
+              if (match) {
+                fechaFormateada = `${match[1]}-${match[2]}-01`;
+              }
+            }
+
+            return {
+              ...f,
+              numeroContrato: s.numeroContrato,
+              direccion: s.direccion,
+              fechaEmisionLegible: fechaFormateada,
+            };
+          })
         );
 
         setFacturas(todasLasFacturas);
@@ -109,6 +131,16 @@ export default function Facturas() {
       `Importe: $${formatearMonto(factura.monto)}`
     );
   };
+
+  const facturasFiltradas = facturas.filter((fac) => {
+    if (!filtroBusqueda) return true;
+    const textoBusqueda = filtroBusqueda.toLowerCase();
+    return (
+      fac.numeroFactura.toLowerCase().includes(textoBusqueda) ||
+      fac.numeroContrato.toLowerCase().includes(textoBusqueda) ||
+      fac.fechaEmisionLegible.includes(textoBusqueda)
+    );
+  });
 
   const pendientes = facturas.filter(
     (f) => f.estado !== 'Pagada' && f.estado !== 'Vencida'
@@ -169,14 +201,40 @@ export default function Facturas() {
       </section>
 
       <main className="facturas-panel">
-        <div className="facturas-panel-header">
+        <div className="facturas-panel-header" style={{ flexWrap: 'wrap', gap: '15px' }}>
           <div>
             <h2>Mis facturas</h2>
             <p>Listado de comprobantes asociados a tus contratos.</p>
           </div>
 
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <label style={{ fontSize: '0.9rem', fontWeight: 500, color: '#555' }}>Buscar:</label>
+            <input 
+              type="text" 
+              placeholder="Nº factura o fecha (ej. 2026)" 
+              value={filtroBusqueda}
+              onChange={(e) => setFiltroBusqueda(e.target.value)}
+              style={{
+                padding: '6px 12px',
+                borderRadius: '6px',
+                border: '1px solid #ccc',
+                fontSize: '0.9rem',
+                width: '200px'
+              }}
+            />
+            {filtroBusqueda && (
+              <button 
+                type="button" 
+                onClick={() => setFiltroBusqueda('')}
+                style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#888', fontSize: '0.9rem' }}
+              >
+                Limpiar
+              </button>
+            )}
+          </div>
+
           <span className="facturas-count">
-            {facturas.length} registros
+            {facturasFiltradas.length} de {facturas.length} registros
           </span>
         </div>
 
@@ -185,18 +243,15 @@ export default function Facturas() {
             <span className="facturas-spinner" />
             Consultando registros...
           </div>
-        ) : facturas.length === 0 ? (
+        ) : facturasFiltradas.length === 0 ? (
           <div className="facturas-mensaje">
             <span className="facturas-empty-icon">▤</span>
-            <h3>No hay facturas registradas</h3>
-            <p>
-              Cuando existan comprobantes asociados a tus suministros,
-              aparecerán en esta sección.
-            </p>
+            <h3>No hay resultados</h3>
+            <p>No se encontraron facturas con ese criterio de búsqueda.</p>
           </div>
         ) : (
           <div className="facturas-lista">
-            {facturas.map((fac) => (
+            {facturasFiltradas.map((fac) => (
               <article className="factura-item" key={fac.id}>
                 <div className="factura-identificacion">
                   <div className="factura-icono" aria-hidden="true">
@@ -211,8 +266,9 @@ export default function Facturas() {
                       </span>
                     </div>
 
+                    {/* AQUÍ SE MUESTRA LA FECHA EN LA TARJETA */}
                     <p className="factura-contrato">
-                      Contrato: {fac.numeroContrato}
+                      Contrato: {fac.numeroContrato} | <span style={{ color: '#666' }}>Fecha: {fac.fechaEmisionLegible}</span>
                     </p>
 
                     <p className="factura-direccion">
@@ -227,10 +283,9 @@ export default function Facturas() {
                     <strong>${formatearMonto(fac.monto)}</strong>
                   </div>
 
-                  {/* NUEVO BOTÓN PARA VER DETALLES / POP-UP */}
                   <button
                     type="button"
-                    className="facturas-back-button" /* O una clase personalizada para detalles */
+                    className="facturas-back-button"
                     style={{ marginRight: '8px', padding: '8px 12px', fontSize: '0.9rem' }}
                     onClick={() => setFacturaSeleccionada(fac)}
                   >
@@ -258,32 +313,60 @@ export default function Facturas() {
         </footer>
       </main>
 
-      {/* POP-UP / MODAL DE INFORMACIÓN DE LA FACTURA */}
+      {/* MODAL CON DOCUMENTO IMPRIMIBLE */}
       <Modal 
         isOpen={Boolean(facturaSeleccionada)} 
         onClose={() => setFacturaSeleccionada(null)}
       >
         {facturaSeleccionada && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-            <h2>Detalle de Factura</h2>
-            <hr style={{ border: '0', borderTop: '1px solid #eee' }} />
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
             
-            <p><strong>Número de Factura:</strong> {facturaSeleccionada.numeroFactura}</p>
-            <p><strong>Contrato:</strong> {facturaSeleccionada.numeroContrato}</p>
-            <p><strong>Dirección:</strong> {facturaSeleccionada.direccion}</p>
-            <p><strong>Estado:</strong> {facturaSeleccionada.estado || 'Pendiente'}</p>
-            <p><strong>Monto:</strong> ${formatearMonto(facturaSeleccionada.monto)}</p>
-            {/* Puedes agregar más campos si tu objeto factura los tiene, ej: fecha de emisión, consumo, etc. */}
+            <div style={{ textAlign: 'center', borderBottom: '2px solid #333', paddingBottom: '12px' }}>
+              <h2 style={{ margin: '0 0 4px 0', color: '#111' }}>LUMORA - COMPROBANTE DE PAGO</h2>
+              <p style={{ margin: '0', fontSize: '0.85rem', color: '#666' }}>Documento oficial de factura de servicio</p>
+            </div>
 
-            <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '16px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', fontSize: '0.95rem' }}>
+              <p><strong>Nº Factura:</strong> {facturaSeleccionada.numeroFactura}</p>
+              <p><strong>Estado:</strong> {facturaSeleccionada.estado || 'Pendiente'}</p>
+              <p><strong>Contrato:</strong> {facturaSeleccionada.numeroContrato}</p>
+              
+              {/* AQUÍ SE MUESTRA LA FECHA DENTRO DEL MODAL */}
+              <p><strong>Fecha:</strong> {facturaSeleccionada.fechaEmisionLegible}</p>
+            </div>
+
+            <div>
+              <p style={{ margin: '0 0 4px 0', fontSize: '0.95rem' }}><strong>Dirección del Suministro:</strong></p>
+              <p style={{ margin: '0', color: '#444', fontSize: '0.95rem' }}>{facturaSeleccionada.direccion}</p>
+            </div>
+
+            <hr style={{ border: '0', borderTop: '1px solid #ddd', margin: '4px 0' }} />
+
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: '#f8f9fa', padding: '12px', borderRadius: '8px' }}>
+              <span style={{ fontSize: '1rem', fontWeight: 'bold' }}>Total a pagar:</span>
+              <strong style={{ fontSize: '1.25rem', color: '#2c3e50' }}>${formatearMonto(facturaSeleccionada.monto)}</strong>
+            </div>
+
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '10px' }}>
+              <button 
+                type="button"
+                className="facturas-back-button"
+                style={{ padding: '8px 16px', fontSize: '0.9rem' }}
+                onClick={() => window.print()}
+              >
+                🖨️ Imprimir documento
+              </button>
+              
               <button 
                 type="button"
                 className="factura-pagar-button"
+                style={{ padding: '8px 16px', fontSize: '0.9rem' }}
                 onClick={() => setFacturaSeleccionada(null)}
               >
                 Cerrar
               </button>
             </div>
+
           </div>
         )}
       </Modal>

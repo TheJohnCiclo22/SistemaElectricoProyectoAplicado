@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SistemaElectricidad_API.Data;
+using SistemaElectricidad_API.Models;
 
 namespace SistemaElectricidad_API.Controllers;
 
@@ -83,7 +84,72 @@ public class ConsumosController : ControllerBase
             MesMayorConsumo: mayor.Mes,
             KwhMayorConsumo: mayor.KilovatiosHora));
     }
+
+
+    [HttpPost("registrar-consumo-factura")]
+    public async Task<IActionResult> RegistrarConsumoYFactura([FromBody] RegistrarConsumoDto dto)
+    {
+        // 1. Buscar el suministro al que se le va a registrar el consumo
+        var suministro = await _context.Suministros
+            .Include(s => s.Consumos)
+            .Include(s => s.Facturas)
+            .FirstOrDefaultAsync(s => s.Id == dto.SuministroId);
+
+        if (suministro == null)
+            return NotFound(new { mensaje = "El suministro especificado no existe." });
+
+        // 2. Verificar si ya existe un consumo para ese mes y año en este suministro
+        bool yaExiste = suministro.Consumos.Any(c => c.Anio == dto.Anio && c.Mes == dto.Mes);
+        if (yaExiste)
+            return BadRequest(new { mensaje = "Ya existe un registro de consumo para este periodo." });
+
+        // 3. Calcular costo (Tarifa fija de ejemplo: 7.50 por kWh)
+        decimal tarifaKwh = 7.50m;
+        decimal costoTotal = dto.KilovatiosHora * tarifaKwh;
+
+        // 4. Crear el registro de consumo mensual
+        var nuevoConsumo = new ConsumoMensual
+        {
+            SuministroId = dto.SuministroId,
+            Anio = dto.Anio,
+            Mes = dto.Mes,
+            KilovatiosHora = dto.KilovatiosHora,
+            CostoEstimado = costoTotal
+        };
+
+        // 5. CONSTRUIR LA FECHA REAL BASADA EN EL AÑO Y MES SELECCIONADOS (Ej: 2024-02-01)
+        var fechaEmisionReal = new DateTime(dto.Anio, dto.Mes, 1, 0, 0, 0, DateTimeKind.Utc);
+
+        string mesStr = dto.Mes.ToString("D2");
+        var nuevaFactura = new Factura
+        {
+            SuministroId = dto.SuministroId,
+            NumeroFactura = $"FAC-{suministro.NumeroContrato.Replace("CNT-", "")}-{dto.Anio}{mesStr}",
+            Monto = costoTotal,
+            FechaEmision = fechaEmisionReal, // <--- Aquí usamos la fecha correspondiente al periodo
+            FechaVencimiento = fechaEmisionReal.AddDays(30), // <--- Vencimiento a 30 días de esa emisión
+            Estado = "Pendiente"
+        };
+
+        // 6. Guardar en la base de datos
+        _context.Consumos.Add(nuevoConsumo);
+        _context.Facturas.Add(nuevaFactura);
+        await _context.SaveChangesAsync();
+
+        return Ok(new { mensaje = "Consumo y factura generados exitosamente.", facturaId = nuevaFactura.Id });
+    }
+
+    // DTO para recibir los datos desde React
+    public record RegistrarConsumoDto(
+        int SuministroId,
+        int Anio,
+        int Mes,
+        decimal KilovatiosHora);
+
+
 }
+
+
 
 public record ConsumoDto(
     int Id,
