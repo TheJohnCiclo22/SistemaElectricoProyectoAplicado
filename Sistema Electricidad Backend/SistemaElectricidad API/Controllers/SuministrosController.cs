@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SistemaElectricidad_API.Data;
 
@@ -6,6 +7,7 @@ namespace SistemaElectricidad_API.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize]
 public class SuministrosController : ControllerBase
 {
     private readonly AppDbContext _context;
@@ -18,17 +20,18 @@ public class SuministrosController : ControllerBase
     [HttpGet("usuario/{usuarioId:int}")]
     public async Task<ActionResult<IEnumerable<SuministroDto>>> ObtenerPorUsuario(int usuarioId)
     {
+        // Un cliente solo puede consultar sus propios suministros
+        if (usuarioId != User.Id() && !User.EsAdmin())
+            return Forbid();
+
         var suministros = await _context.Suministros
             .AsNoTracking()
             .Where(s => s.UsuarioId == usuarioId)
-            .Include(s => s.Consumos) // Aseguramos incluir la relación
-            .Include(s => s.Facturas)
             .Select(s => new SuministroDto(
                 s.Id,
                 s.NumeroContrato,
                 s.Direccion,
                 s.Sector,
-                // Mapeamos los consumos para que el gráfico los reciba
                 s.Consumos
                     .OrderBy(c => c.Anio)
                     .ThenBy(c => c.Mes)
@@ -40,7 +43,6 @@ public class SuministrosController : ControllerBase
                         c.CostoEstimado
                     ))
                     .ToList(),
-                // Mapeamos las facturas
                 s.Facturas
                     .OrderByDescending(f => f.FechaEmision)
                     .Select(f => new FacturaSuministroDto(
@@ -57,6 +59,7 @@ public class SuministrosController : ControllerBase
         return Ok(suministros);
     }
 
+    [Authorize(Roles = "Administrador")]
     [HttpGet]
     public async Task<ActionResult<IEnumerable<SuministroAdminDto>>> ObtenerTodos()
     {
@@ -76,7 +79,6 @@ public class SuministrosController : ControllerBase
     }
 }
 
-// DTOs actualizados
 public record SuministroDto(
     int Id,
     string NumeroContrato,

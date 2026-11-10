@@ -18,8 +18,14 @@ builder.Services.AddCors(options =>
 });
 
 
-builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+// Contexto de base de datos 
+var carpetaBd = Path.Combine(builder.Environment.ContentRootPath, "Database");
+Directory.CreateDirectory(carpetaBd);
+
+var cadenaConexion = builder.Configuration.GetConnectionString("DefaultConnection")!
+    .Replace("{RUTA_BD}", Path.Combine(carpetaBd, "LumoraEnergy.mdf"));
+
+builder.Services.AddDbContext<AppDbContext>(options => options.UseSqlServer(cadenaConexion));
 
 
 

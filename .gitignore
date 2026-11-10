@@ -7,3 +7,11 @@
 **/bin/
 **/obj/
 *.user
+
+#data base
+Database/*.mdf
+Database/*.ldf
+
+*.mdf
+*.ldf
+*_log.ldf

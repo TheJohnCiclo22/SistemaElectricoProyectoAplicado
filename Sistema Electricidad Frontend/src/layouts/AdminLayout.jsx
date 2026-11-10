@@ -1,13 +1,16 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext.jsx';
+import { useAuth } from '../context/AuthContext';
 import MarcaLumora from '../components/MarcaLumora';
 import '../styles/dashboard.css';
 import '../styles/layout.css';
+import '../styles/admin.css';
 
-// Añadimos el enlace para la gestión de facturación/consumos
+// Al añadir una sección nueva del panel, agrégala aquí y en App.jsx
 const ENLACES_ADMIN = [
   { ruta: '/admin', texto: 'Resumen', fin: true },
-  { ruta: '/admin/facturacion', texto: 'Emitir Factura', fin: false } // <--- NUEVO ENLACE
+  { ruta: '/admin/avisos', texto: 'Avisos' },
+  { ruta: '/admin/reportes', texto: 'Reportes' },
+  { ruta: '/admin/usuarios', texto: 'Usuarios' },
 ];
 
 export default function AdminLayout() {

@@ -1,0 +1,230 @@
+/* Panel de administración. Usa la paleta de dashboard.css. */
+
+/* Variables de color disponibles en todo el sitio (dashboard.css las limita a .home-page) */
+:root {
+  --color-primary: #2457c5;
+  --color-primary-dark: #19449f;
+  --color-text: #17243a;
+  --color-muted: #5f6b80;
+  --color-border: #e3e8f0;
+  --color-background: #f5f7fb;
+  --color-accent: #f2ad39;
+}
+
+/* Resumen */
+.admin-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 16px;
+}
+
+.admin-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 20px;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 3px 12px rgb(26 43 76 / 3%);
+}
+
+.admin-stat strong {
+  font-size: 30px;
+  font-weight: 750;
+  letter-spacing: -1px;
+}
+
+.admin-stat span {
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+.admin-stat a {
+  margin-top: 10px;
+  color: var(--color-primary);
+  font-size: 13px;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.admin-stat a:hover {
+  text-decoration: underline;
+}
+
+/* Mensajes */
+.admin-ok,
+.admin-error {
+  margin: 0 0 16px;
+  padding: 11px 14px;
+  border-radius: 9px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.admin-ok {
+  background: #e1f7ec;
+  color: #177447;
+}
+
+.admin-error {
+  background: #fde8e6;
+  color: #b42318;
+}
+
+.admin-vacio {
+  margin: 0;
+  padding: 16px 0;
+  color: var(--color-muted);
+  font-size: 14px;
+}
+
+/* Distribución formulario + lista */
+.admin-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 380px) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.admin-check {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 20px;
+  font-size: 13px;
+}
+
+.admin-acciones-fila {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.boton-secundario {
+  padding: 8px 13px;
+  border: 1px solid var(--color-border);
+  border-radius: 9px;
+  background: #fff;
+  color: var(--color-text);
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.boton-secundario:hover {
+  border-color: var(--color-primary);
+  background: #f1f5ff;
+}
+
+/* Tablas */
+.admin-tabla-wrap {
+  overflow-x: auto;
+}
+
+.admin-tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.admin-tabla th {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-muted);
+  font-size: 12px;
+  font-weight: 650;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.admin-tabla td {
+  padding: 14px 12px;
+  border-bottom: 1px solid var(--color-border);
+  vertical-align: top;
+}
+
+.admin-tabla tr:last-child td {
+  border-bottom: none;
+}
+
+.admin-meta {
+  margin: 4px 0 0;
+  color: var(--color-muted);
+  font-size: 12px;
+}
+
+.admin-rol {
+  min-width: 150px;
+}
+
+/* Reportes */
+.admin-filtros {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.admin-filtros label {
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.admin-filtro {
+  width: auto;
+  min-width: 190px;
+}
+
+.admin-lista-reportes {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.admin-reporte-cabecera {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.admin-reporte-cabecera h3 {
+  margin: 0;
+  font-size: 15px;
+}
+
+.admin-datos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin-top: 6px;
+  color: var(--color-muted);
+  font-size: 12px;
+}
+
+.admin-controles {
+  display: grid;
+  grid-template-columns: 190px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  margin-top: 16px;
+}
+
+@media (max-width: 950px) {
+  .admin-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 650px) {
+  .admin-controles {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-reporte-cabecera {
+    flex-direction: column;
+  }
+}

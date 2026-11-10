@@ -38,6 +38,9 @@ export const mensajeDeError = (error, porDefecto = 'No se pudo completar la oper
   if (!error.response) {
     return 'No se pudo conectar con el servidor. Comprueba que la API esté en ejecución.';
   }
+  if (error.response.status === 403) {
+    return 'No tienes permiso para realizar esta acción.';
+  }
   return error.response.data?.mensaje ?? porDefecto;
 };
 
@@ -80,14 +83,21 @@ export const getAvisosActivos = async () => {
   return res.data;
 };
 
-export const registrarConsumoYFactura = async (datos) => {
-  const res = await api.post('/consumos/registrar-consumo-factura', datos);
-  return res.data;
-};
+// ---------- Administración ----------
+export const getResumenAdmin = async () => (await api.get('/admin/resumen')).data;
 
-export const getTodosLosSuministros = async () => {
-  const res = await api.get('/suministros');
-  return res.data;
-};
+export const getUsuariosAdmin = async () => (await api.get('/admin/usuarios')).data;
+export const cambiarRolUsuario = async (id, rol) =>
+  (await api.patch(`/admin/usuarios/${id}/rol`, { rol })).data;
+
+export const getAvisosAdmin = async () => (await api.get('/admin/avisos')).data;
+export const crearAviso = async (datos) => (await api.post('/admin/avisos', datos)).data;
+export const actualizarAviso = async (id, datos) => (await api.put(`/admin/avisos/${id}`, datos)).data;
+export const cambiarEstadoAviso = async (id, activo) =>
+  (await api.patch(`/admin/avisos/${id}/activo`, { activo })).data;
+
+export const getReportesAdmin = async () => (await api.get('/admin/reportes')).data;
+export const cambiarEstadoReporte = async (id, estado, nota) =>
+  (await api.patch(`/admin/reportes/${id}/estado`, { estado, nota })).data;
 
 export default api;

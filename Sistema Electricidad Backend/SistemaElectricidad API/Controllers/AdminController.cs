@@ -1,0 +1,112 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using SistemaElectricidad_API.Data;
+
+namespace SistemaElectricidad_API.Controllers;
+
+// Resumen del sistema y gestión de usuarios. Solo para administradores.
+[ApiController]
+[Route("api/admin")]
+[Authorize(Roles = "Administrador")]
+public class AdminController : ControllerBase
+{
+    private readonly AppDbContext _context;
+    private readonly ILogger<AdminController> _logger;
+
+    public AdminController(AppDbContext context, ILogger<AdminController> logger)
+    {
+        _context = context;
+        _logger = logger;
+    }
+
+    // GET: api/admin/resumen
+    [HttpGet("resumen")]
+    public async Task<ActionResult<ResumenAdminDto>> ObtenerResumen()
+    {
+        var estadosCerrados = new[] { "Resuelto", "Cerrado" };
+
+        var resumen = new ResumenAdminDto(
+            TotalClientes: await _context.Usuarios.CountAsync(u => u.Rol == "Cliente"),
+            TotalSuministros: await _context.Suministros.CountAsync(),
+            FacturasPendientes: await _context.Facturas.CountAsync(f => f.Estado != "Pagada"),
+            MontoPorCobrar: await _context.Facturas
+                .Where(f => f.Estado != "Pagada")
+                .SumAsync(f => (decimal?)f.Monto) ?? 0m,
+            ReportesAbiertos: await _context.Reportes.CountAsync(r => !estadosCerrados.Contains(r.Estado)),
+            AvisosActivos: await _context.Avisos.CountAsync(a => a.Activo));
+
+        return Ok(resumen);
+    }
+
+    // GET: api/admin/usuarios
+    [HttpGet("usuarios")]
+    public async Task<ActionResult<IEnumerable<UsuarioAdminDto>>> ObtenerUsuarios()
+    {
+        var usuarios = await _context.Usuarios
+            .AsNoTracking()
+            .OrderBy(u => u.NombreCompleto)
+            .Select(u => new UsuarioAdminDto(
+                u.Id,
+                u.NombreCompleto,
+                u.Email,
+                u.Rol,
+                u.FechaCreacion,
+                u.Suministros.Count))
+            .ToListAsync();
+
+        return Ok(usuarios);
+    }
+
+    // PATCH: api/admin/usuarios/3/rol  { "rol": "Administrador" }
+    [HttpPatch("usuarios/{id:int}/rol")]
+    public async Task<ActionResult<UsuarioAdminDto>> CambiarRol(int id, [FromBody] CambiarRolDto dto)
+    {
+        if (!Catalogos.Roles.Contains(dto.Rol))
+            return BadRequest(new { mensaje = "Rol no válido." });
+
+        if (id == User.Id())
+            return BadRequest(new { mensaje = "No puedes cambiar tu propio rol." });
+
+        var usuario = await _context.Usuarios
+            .Include(u => u.Suministros)
+            .FirstOrDefaultAsync(u => u.Id == id);
+
+        if (usuario is null)
+            return NotFound(new { mensaje = "El usuario no existe." });
+
+        var anterior = usuario.Rol;
+        usuario.Rol = dto.Rol;
+        await _context.SaveChangesAsync();
+
+        _logger.LogInformation(
+            "El administrador {Admin} cambió el rol del usuario {Usuario} de {Antes} a {Despues}",
+            User.Id(), id, anterior, dto.Rol);
+
+        return Ok(new UsuarioAdminDto(
+            usuario.Id,
+            usuario.NombreCompleto,
+            usuario.Email,
+            usuario.Rol,
+            usuario.FechaCreacion,
+            usuario.Suministros.Count));
+    }
+}
+
+public record CambiarRolDto(string Rol);
+
+public record ResumenAdminDto(
+    int TotalClientes,
+    int TotalSuministros,
+    int FacturasPendientes,
+    decimal MontoPorCobrar,
+    int ReportesAbiertos,
+    int AvisosActivos);
+
+public record UsuarioAdminDto(
+    int Id,
+    string NombreCompleto,
+    string Email,
+    string Rol,
+    DateTime FechaCreacion,
+    int CantidadSuministros);

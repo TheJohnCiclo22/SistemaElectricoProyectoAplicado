@@ -2,22 +2,26 @@ import { useState, useEffect } from 'react';
 import {
   getReportesBySuministro,
   crearReporte,
+  mensajeDeError,
 } from '../services/api';
+import { claseEstado, etiqueta } from '../utils/formato';
+
+const MINIMO_CARACTERES = 10;
 
 export default function ModuloReportes({ suministroId }) {
   const [reportes, setReportes] = useState([]);
   const [tipo, setTipo] = useState('Averia');
   const [descripcion, setDescripcion] = useState('');
   const [enviando, setEnviando] = useState(false);
+  const [error, setError] = useState('');
+  const [exito, setExito] = useState('');
 
   const cargarReportes = () => {
     if (!suministroId) return;
 
     getReportesBySuministro(suministroId)
       .then(setReportes)
-      .catch((err) =>
-        console.error('Error al cargar reportes:', err)
-      );
+      .catch((err) => setError(mensajeDeError(err, 'No se pudieron cargar tus reportes.')));
   };
 
   useEffect(() => {
@@ -27,23 +31,29 @@ export default function ModuloReportes({ suministroId }) {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (!descripcion.trim()) return;
+    setError('');
+    setExito('');
+
+    if (descripcion.trim().length < MINIMO_CARACTERES) {
+      setError(`Describe el problema con al menos ${MINIMO_CARACTERES} caracteres.`);
+      return;
+    }
 
     setEnviando(true);
 
     try {
+      // El estado y la fecha los asigna el servidor
       await crearReporte({
         suministroId,
         tipo,
         descripcion: descripcion.trim(),
-        estado: 'EnRevision',
-        fechaCreacion: new Date().toISOString(),
       });
 
       setDescripcion('');
+      setExito('Reporte enviado. Ya aparece en tu lista de incidencias.');
       cargarReportes();
     } catch (err) {
-      console.error('Error al enviar reporte:', err);
+      setError(mensajeDeError(err, 'No se pudo enviar el reporte.'));
     } finally {
       setEnviando(false);
     }
@@ -65,6 +75,9 @@ export default function ModuloReportes({ suministroId }) {
             !
           </span>
         </div>
+
+        {error && <p className="admin-error" role="alert">{error}</p>}
+        {exito && <p className="admin-ok" role="status">{exito}</p>}
 
         <div className="form-field">
           <label htmlFor="report-type">Tipo de incidencia</label>
@@ -97,9 +110,10 @@ export default function ModuloReportes({ suministroId }) {
             onChange={(e) => setDescripcion(e.target.value)}
             placeholder="Describe lo ocurrido, la ubicación y cualquier detalle relevante..."
             className="form-control form-textarea"
+            maxLength={1000}
           />
           <span className="field-hint">
-            Proporciona información suficiente para facilitar la revisión.
+            Mínimo {MINIMO_CARACTERES} caracteres. Proporciona información suficiente para facilitar la revisión.
           </span>
         </div>
 
@@ -132,16 +146,10 @@ export default function ModuloReportes({ suministroId }) {
             {reportes.map((rep) => (
               <article className="report-item" key={rep.id}>
                 <div className="report-item-header">
-                  <h3>{rep.tipo}</h3>
+                  <h3>{etiqueta(rep.tipo)}</h3>
 
-                  <span
-                    className={`status-badge ${
-                      rep.estado === 'Resuelto'
-                        ? 'status-resolved'
-                        : 'status-pending'
-                    }`}
-                  >
-                    {rep.estado}
+                  <span className={`status-badge ${claseEstado(rep.estado)}`}>
+                    {etiqueta(rep.estado)}
                   </span>
                 </div>
 

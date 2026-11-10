@@ -16,9 +16,7 @@ namespace SistemaElectricidad_API.Controllers;
 [Route("api/[controller]")]
 public class AuthController : ControllerBase
 {
-    // Sectores en los que opera la compañía. El registro solo acepta estos valores.
-    private static readonly string[] SectoresValidos = { "Sector Centro", "Sector Norte", "Sector Sur" };
-
+    
     private readonly AppDbContext _context;
     private readonly IConfiguration _config;
     private readonly PasswordHasher<Usuario> _hasher = new();
@@ -31,7 +29,7 @@ public class AuthController : ControllerBase
 
     // GET: api/auth/sectores
     [HttpGet("sectores")]
-    public ActionResult<IEnumerable<string>> ObtenerSectores() => Ok(SectoresValidos);
+    public ActionResult<IEnumerable<string>> ObtenerSectores() => Ok(Catalogos.Sectores);
 
     // POST: api/auth/login
     [HttpPost("login")]
@@ -74,7 +72,7 @@ public class AuthController : ControllerBase
         if (direccion.Length < 5 || direccion.Length > 250)
             return BadRequest(new { mensaje = "Escribe la dirección del servicio." });
 
-        if (!SectoresValidos.Contains(dto.Sector))
+        if (!Catalogos.Sectores.Contains(dto.Sector))
             return BadRequest(new { mensaje = "Selecciona un sector válido." });
 
         if (await _context.Usuarios.AnyAsync(u => u.Email == email))

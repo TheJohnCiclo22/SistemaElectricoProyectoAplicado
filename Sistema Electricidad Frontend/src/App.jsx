@@ -1,5 +1,5 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import { AuthProvider } from './context/AuthContext.jsx';
+import { AuthProvider } from './context/AuthContext';
 import RutaProtegida from './components/RutaProtegida';
 import ClienteLayout from './layouts/ClienteLayout';
 import AdminLayout from './layouts/AdminLayout';
@@ -9,6 +9,9 @@ import Facturas from './pages/Facturas';
 import Reportes from './pages/Reportes';
 import Avisos from './pages/Avisos';
 import AdminInicio from './pages/admin/AdminInicio';
+import AdminAvisos from './pages/admin/AdminAvisos';
+import AdminReportes from './pages/admin/AdminReportes';
+import AdminUsuarios from './pages/admin/AdminUsuarios';
 
 function App() {
   return (
@@ -31,6 +34,9 @@ function App() {
           <Route element={<RutaProtegida rol="Administrador" />}>
             <Route element={<AdminLayout />}>
               <Route path="/admin" element={<AdminInicio />} />
+              <Route path="/admin/avisos" element={<AdminAvisos />} />
+              <Route path="/admin/reportes" element={<AdminReportes />} />
+              <Route path="/admin/usuarios" element={<AdminUsuarios />} />
             </Route>
           </Route>
 

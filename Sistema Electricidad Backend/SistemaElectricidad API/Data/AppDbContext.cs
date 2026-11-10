@@ -6,8 +6,10 @@ namespace SistemaElectricidad_API.Data;
 
 public class AppDbContext : DbContext
 {
+    // Constructor principal para inyectar la configuración de conexión
     public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
 
+    // Definición de las tablas (DbSets) que mapean las entidades con la base de datos
     public DbSet<Usuario> Usuarios => Set<Usuario>();
     public DbSet<Suministro> Suministros => Set<Suministro>();
     public DbSet<Factura> Facturas => Set<Factura>();
@@ -16,19 +18,22 @@ public class AppDbContext : DbContext
     public DbSet<Reporte> Reportes => Set<Reporte>();
     public DbSet<Aviso> Avisos => Set<Aviso>();
 
+    // Configuración avanzada de esquemas, restricciones y relaciones (Fluent API)
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
 
+        //Reglas y restricciones para la tabla de Usuarios
         modelBuilder.Entity<Usuario>(e =>
         {
             e.Property(x => x.NombreCompleto).HasMaxLength(150).IsRequired();
             e.Property(x => x.Email).HasMaxLength(150).IsRequired();
             e.Property(x => x.PasswordHash).IsRequired();
             e.Property(x => x.Rol).HasMaxLength(30).IsRequired();
-            e.HasIndex(x => x.Email).IsUnique();
+            e.HasIndex(x => x.Email).IsUnique(); // El correo electrónico no se puede duplicar
         });
 
+        //Reglas de Suministros y su relación con Usuarios
         modelBuilder.Entity<Suministro>(e =>
         {
             e.Property(x => x.NumeroContrato).HasMaxLength(30).IsRequired();
@@ -38,31 +43,34 @@ public class AppDbContext : DbContext
             e.HasIndex(x => x.Sector);
             e.HasOne(x => x.Usuario)
              .WithMany(u => u.Suministros)
-             .HasForeignKey(x => x.UsuarioId);
+             .HasForeignKey(x => x.UsuarioId); // Relación: Un usuario tiene muchos suministros
         });
 
+        //Reglas de Facturas, montos decimales y relación con Suministros
         modelBuilder.Entity<Factura>(e =>
         {
             e.Property(x => x.NumeroFactura).HasMaxLength(30).IsRequired();
             e.Property(x => x.Estado).HasMaxLength(20).IsRequired();
-            e.Property(x => x.Monto).HasPrecision(18, 2);
+            e.Property(x => x.Monto).HasPrecision(18, 2); // Precisión monetaria exacta
             e.HasIndex(x => x.NumeroFactura).IsUnique();
             e.HasOne(x => x.Suministro)
              .WithMany(s => s.Facturas)
-             .HasForeignKey(x => x.SuministroId);
+             .HasForeignKey(x => x.SuministroId); // Relación: Un suministro tiene muchas facturas
         });
 
+        //Reglas de Consumos y restricción para evitar duplicados mensuales por suministro
         modelBuilder.Entity<ConsumoMensual>(e =>
         {
             e.Property(x => x.KilovatiosHora).HasPrecision(10, 2);
             e.Property(x => x.CostoEstimado).HasPrecision(18, 2);
-            // Un solo registro por suministro, año y mes
+            //No puede haber dos registros del mismo mes y año para el mismo suministro
             e.HasIndex(x => new { x.SuministroId, x.Anio, x.Mes }).IsUnique();
             e.HasOne(x => x.Suministro)
              .WithMany(s => s.Consumos)
              .HasForeignKey(x => x.SuministroId);
         });
 
+        //Reglas de Pagos y protección contra borrado en cascada
         modelBuilder.Entity<Pago>(e =>
         {
             e.Property(x => x.Monto).HasPrecision(18, 2);
@@ -70,13 +78,13 @@ public class AppDbContext : DbContext
             e.Property(x => x.Estado).HasMaxLength(20).IsRequired();
             e.Property(x => x.Referencia).HasMaxLength(30).IsRequired();
             e.HasIndex(x => x.Referencia).IsUnique();
-            // Los pagos se conservan aunque se intente borrar la factura
             e.HasOne(x => x.Factura)
              .WithMany()
              .HasForeignKey(x => x.FacturaId)
-             .OnDelete(DeleteBehavior.Restrict);
+             .OnDelete(DeleteBehavior.Restrict); // Evita eliminar una factura si tiene pagos registrados
         });
 
+        //Reglas para los Reportes de averías o reclamos
         modelBuilder.Entity<Reporte>(e =>
         {
             e.Property(x => x.Tipo).HasMaxLength(40).IsRequired();
@@ -90,13 +98,14 @@ public class AppDbContext : DbContext
              .OnDelete(DeleteBehavior.Restrict);
         });
 
+        //Reglas para los Avisos o comunicados públicos
         modelBuilder.Entity<Aviso>(e =>
         {
             e.Property(x => x.Titulo).HasMaxLength(150).IsRequired();
             e.Property(x => x.Mensaje).HasMaxLength(1000).IsRequired();
             e.Property(x => x.Tipo).HasMaxLength(30).IsRequired();
             e.Property(x => x.SectorAfectado).HasMaxLength(80).IsRequired();
-            e.HasIndex(x => new { x.Activo, x.FechaPublicacion });
+            e.HasIndex(x => new { x.Activo, x.FechaPublicacion }); // Optimiza la búsqueda de avisos activos
         });
     }
 }
