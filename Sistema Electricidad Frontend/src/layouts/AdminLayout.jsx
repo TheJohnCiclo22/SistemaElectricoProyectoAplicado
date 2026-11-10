@@ -9,6 +9,7 @@ import '../styles/admin.css';
 const ENLACES_ADMIN = [
   { ruta: '/admin', texto: 'Resumen', fin: true },
   { ruta: '/admin/avisos', texto: 'Avisos' },
+  {ruta: '/admin/simular', texto: 'Simular Consumo' },
   { ruta: '/admin/reportes', texto: 'Reportes' },
   { ruta: '/admin/usuarios', texto: 'Usuarios' },
 ];

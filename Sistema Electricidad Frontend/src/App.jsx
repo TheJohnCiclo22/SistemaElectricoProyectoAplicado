@@ -12,7 +12,7 @@ import AdminInicio from './pages/admin/AdminInicio';
 import AdminAvisos from './pages/admin/AdminAvisos';
 import AdminReportes from './pages/admin/AdminReportes';
 import AdminUsuarios from './pages/admin/AdminUsuarios';
-
+import AdminSimulacion from './pages/admin/AdminSimulacion'; 
 function App() {
   return (
     <BrowserRouter>
@@ -37,6 +37,7 @@ function App() {
               <Route path="/admin/avisos" element={<AdminAvisos />} />
               <Route path="/admin/reportes" element={<AdminReportes />} />
               <Route path="/admin/usuarios" element={<AdminUsuarios />} />
+              <Route path="/admin/simular" element={<AdminSimulacion />} /> 
             </Route>
           </Route>
 

@@ -86,6 +86,16 @@ export const getAvisosActivos = async () => {
 // ---------- Administración ----------
 export const getResumenAdmin = async () => (await api.get('/admin/resumen')).data;
 
+export const getSuministrosAdmin = async () => {
+  const res = await api.get('/admin/suministros'); // O '/suministros' según cómo lo tengas en tu C#
+  return res.data;
+};
+
+export const registrarConsumoYFactura = async (datos) => {
+  const res = await api.post('/admin/consumos-facturas', datos); // Ruta de tu endpoint para registrar consumo y factura
+  return res.data;
+};
+
 export const getUsuariosAdmin = async () => (await api.get('/admin/usuarios')).data;
 export const cambiarRolUsuario = async (id, rol) =>
   (await api.patch(`/admin/usuarios/${id}/rol`, { rol })).data;
