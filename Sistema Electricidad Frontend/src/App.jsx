@@ -8,11 +8,14 @@ import Home from './pages/Home';
 import Facturas from './pages/Facturas';
 import Reportes from './pages/Reportes';
 import Avisos from './pages/Avisos';
+
 import AdminInicio from './pages/admin/AdminInicio';
 import AdminAvisos from './pages/admin/AdminAvisos';
 import AdminReportes from './pages/admin/AdminReportes';
 import AdminUsuarios from './pages/admin/AdminUsuarios';
 import AdminSimulacion from './pages/admin/AdminSimulacion'; 
+import FacturaDetalle from './pages/FacturaDetalle';
+import AdminSuministros from './pages/admin/AdminSuministros';
 function App() {
   return (
     <BrowserRouter>
@@ -25,6 +28,7 @@ function App() {
             <Route element={<ClienteLayout />}>
               <Route path="/inicio" element={<Home />} />
               <Route path="/facturas" element={<Facturas />} />
+              <Route path="/facturas/:id" element={<FacturaDetalle />} />
               <Route path="/reportes" element={<Reportes />} />
               <Route path="/avisos" element={<Avisos />} />
             </Route>
@@ -35,6 +39,7 @@ function App() {
             <Route element={<AdminLayout />}>
               <Route path="/admin" element={<AdminInicio />} />
               <Route path="/admin/avisos" element={<AdminAvisos />} />
+              <Route path="/admin/suministros" element={<AdminSuministros />} />
               <Route path="/admin/reportes" element={<AdminReportes />} />
               <Route path="/admin/usuarios" element={<AdminUsuarios />} />
               <Route path="/admin/simular" element={<AdminSimulacion />} /> 

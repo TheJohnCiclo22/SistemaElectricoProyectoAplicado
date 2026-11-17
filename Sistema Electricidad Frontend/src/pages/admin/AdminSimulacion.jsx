@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { getSuministrosAdmin, registrarConsumoYFactura, mensajeDeError } from "../../services/api";
+
 export default function AdminSimulacion() {
   const [suministros, setSuministros] = useState([]);
   const [suministroId, setSuministroId] = useState('');

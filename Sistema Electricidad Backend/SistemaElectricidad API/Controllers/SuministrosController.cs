@@ -50,6 +50,7 @@ public class SuministrosController : ControllerBase
                         f.NumeroFactura,
                         f.Monto,
                         f.FechaEmision,
+                        f.FechaVencimiento,
                         f.Estado
                     ))
                     .ToList()
@@ -101,6 +102,7 @@ public record FacturaSuministroDto(
     string NumeroFactura,
     decimal Monto,
     DateTime FechaEmision,
+    DateTime FechaVencimiento,
     string Estado
 );
 

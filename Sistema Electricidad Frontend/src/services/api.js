@@ -92,7 +92,7 @@ export const getSuministrosAdmin = async () => {
 };
 
 export const registrarConsumoYFactura = async (datos) => {
-  const res = await api.post('/admin/consumos-facturas', datos); // Ruta de tu endpoint para registrar consumo y factura
+  const res = await api.post('/admin/suministros/consumo-factura', datos);
   return res.data;
 };
 

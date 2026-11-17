@@ -4,69 +4,9 @@ import { useNavigate } from 'react-router-dom';
 import { getSuministrosByUsuario } from '../services/api';
 import './Facturas.css';
 
-function Modal({ isOpen, onClose, children }) {
-  if (!isOpen) return null;
-
-  return (
-    <div 
-      className="modal-overlay"
-      style={{
-        position: 'fixed',
-        top: 0,
-        left: 0,
-        width: '100vw',
-        height: '100vh',
-        backgroundColor: 'rgba(0, 0, 0, 0.6)',
-        display: 'flex',
-        justifyContent: 'center',
-        alignItems: 'center',
-        zIndex: 999999,
-      }}
-      onClick={onClose}
-    >
-      <div 
-        className="modal-content"
-        style={{
-          background: '#ffffff',
-          padding: '2rem',
-          borderRadius: '12px',
-          position: 'relative',
-          width: '90%',
-          maxWidth: '550px',
-          boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
-          maxHeight: '90vh',
-          overflowY: 'auto'
-        }}
-        onClick={(e) => e.stopPropagation()}
-      >
-        <button 
-          type="button"
-          className="modal-close"
-          style={{
-            position: 'absolute',
-            top: '12px',
-            right: '15px',
-            background: 'transparent',
-            border: 'none',
-            fontSize: '1.5rem',
-            cursor: 'pointer',
-            color: '#666',
-          }}
-          onClick={onClose}
-        >
-          &times;
-        </button>
-        {children}
-      </div>
-    </div>
-  );
-}
-
 export default function Facturas() {
   const [facturas, setFacturas] = useState([]);
   const [loading, setLoading] = useState(true);
-  
-  const [facturaSeleccionada, setFacturaSeleccionada] = useState(null);
   const [filtroBusqueda, setFiltroBusqueda] = useState('');
 
   const navigate = useNavigate();
@@ -208,10 +148,11 @@ export default function Facturas() {
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <label style={{ fontSize: '0.9rem', fontWeight: 500, color: '#555' }}>Buscar:</label>
-            <input 
-              type="text" 
-              placeholder="Nº factura o fecha (ej. 2026)" 
+            <label htmlFor="filtro-facturas" style={{ fontSize: '0.9rem', fontWeight: 500, color: '#555' }}>Buscar:</label>
+            <input
+              id="filtro-facturas"
+              type="text"
+              placeholder="Nº factura o fecha (ej. 2026)"
               value={filtroBusqueda}
               onChange={(e) => setFiltroBusqueda(e.target.value)}
               style={{
@@ -223,8 +164,8 @@ export default function Facturas() {
               }}
             />
             {filtroBusqueda && (
-              <button 
-                type="button" 
+              <button
+                type="button"
                 onClick={() => setFiltroBusqueda('')}
                 style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#888', fontSize: '0.9rem' }}
               >
@@ -266,7 +207,6 @@ export default function Facturas() {
                       </span>
                     </div>
 
-                    {/* AQUÍ SE MUESTRA LA FECHA EN LA TARJETA */}
                     <p className="factura-contrato">
                       Contrato: {fac.numeroContrato} | <span style={{ color: '#666' }}>Fecha: {fac.fechaEmisionLegible}</span>
                     </p>
@@ -287,9 +227,9 @@ export default function Facturas() {
                     type="button"
                     className="facturas-back-button"
                     style={{ marginRight: '8px', padding: '8px 12px', fontSize: '0.9rem' }}
-                    onClick={() => setFacturaSeleccionada(fac)}
+                    onClick={() => navigate(`/facturas/${fac.id}`)}
                   >
-                    Ver detalle
+                    Ver factura
                   </button>
 
                   {fac.estado !== 'Pagada' && (
@@ -312,64 +252,6 @@ export default function Facturas() {
           transacciones reales.
         </footer>
       </main>
-
-      {/* MODAL CON DOCUMENTO IMPRIMIBLE */}
-      <Modal 
-        isOpen={Boolean(facturaSeleccionada)} 
-        onClose={() => setFacturaSeleccionada(null)}
-      >
-        {facturaSeleccionada && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-            
-            <div style={{ textAlign: 'center', borderBottom: '2px solid #333', paddingBottom: '12px' }}>
-              <h2 style={{ margin: '0 0 4px 0', color: '#111' }}>LUMORA - COMPROBANTE DE PAGO</h2>
-              <p style={{ margin: '0', fontSize: '0.85rem', color: '#666' }}>Documento oficial de factura de servicio</p>
-            </div>
-
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', fontSize: '0.95rem' }}>
-              <p><strong>Nº Factura:</strong> {facturaSeleccionada.numeroFactura}</p>
-              <p><strong>Estado:</strong> {facturaSeleccionada.estado || 'Pendiente'}</p>
-              <p><strong>Contrato:</strong> {facturaSeleccionada.numeroContrato}</p>
-              
-              {/* AQUÍ SE MUESTRA LA FECHA DENTRO DEL MODAL */}
-              <p><strong>Fecha:</strong> {facturaSeleccionada.fechaEmisionLegible}</p>
-            </div>
-
-            <div>
-              <p style={{ margin: '0 0 4px 0', fontSize: '0.95rem' }}><strong>Dirección del Suministro:</strong></p>
-              <p style={{ margin: '0', color: '#444', fontSize: '0.95rem' }}>{facturaSeleccionada.direccion}</p>
-            </div>
-
-            <hr style={{ border: '0', borderTop: '1px solid #ddd', margin: '4px 0' }} />
-
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: '#f8f9fa', padding: '12px', borderRadius: '8px' }}>
-              <span style={{ fontSize: '1rem', fontWeight: 'bold' }}>Total a pagar:</span>
-              <strong style={{ fontSize: '1.25rem', color: '#2c3e50' }}>${formatearMonto(facturaSeleccionada.monto)}</strong>
-            </div>
-
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '10px' }}>
-              <button 
-                type="button"
-                className="facturas-back-button"
-                style={{ padding: '8px 16px', fontSize: '0.9rem' }}
-                onClick={() => window.print()}
-              >
-                🖨️ Imprimir documento
-              </button>
-              
-              <button 
-                type="button"
-                className="factura-pagar-button"
-                style={{ padding: '8px 16px', fontSize: '0.9rem' }}
-                onClick={() => setFacturaSeleccionada(null)}
-              >
-                Cerrar
-              </button>
-            </div>
-
-          </div>
-        )}
-      </Modal>
     </div>
   );
 }

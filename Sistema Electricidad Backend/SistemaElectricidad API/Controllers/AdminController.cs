@@ -94,63 +94,63 @@ public class AdminController : ControllerBase
             usuario.Suministros.Count));
     }
 
-    // GET: api/admin/suministros
-    [HttpGet("suministros")]
-    public async Task<ActionResult<IEnumerable<object>>> GetSuministrosAdmin()
-    {
-        var suministros = await _context.Suministros
-            .Include(s => s.Usuario)
-            .Select(s => new {
-                id = s.Id,
-                numeroContrato = s.NumeroContrato,
-                nombreCliente = s.Usuario != null ? s.Usuario.NombreCompleto : "Sin Asignar",
-                sector = s.Sector
-            })
-            .ToListAsync();
+    //// GET: api/admin/suministros
+    //[HttpGet("suministros")]
+    //public async Task<ActionResult<IEnumerable<object>>> GetSuministrosAdmin()
+    //{
+    //    var suministros = await _context.Suministros
+    //        .Include(s => s.Usuario)
+    //        .Select(s => new {
+    //            id = s.Id,
+    //            numeroContrato = s.NumeroContrato,
+    //            nombreCliente = s.Usuario != null ? s.Usuario.NombreCompleto : "Sin Asignar",
+    //            sector = s.Sector
+    //        })
+    //        .ToListAsync();
 
-        return Ok(suministros);
-    }
+    //    return Ok(suministros);
+    //}
     // POST: api/admin/consumos-facturas
-    [HttpPost("consumos-facturas")]
-    public async Task<IActionResult> RegistrarConsumoYFactura([FromBody] RegistrarConsumoDto dto)
-    {
-        var suministro = await _context.Suministros.FindAsync(dto.SuministroId);
-        if (suministro == null)
-            return NotFound(new { mensaje = "El suministro o contrato no fue encontrado." });
+    //[HttpPost("consumos-facturas")]
+    //public async Task<IActionResult> RegistrarConsumoYFactura([FromBody] RegistrarConsumoDto dto)
+    //{
+    //    var suministro = await _context.Suministros.FindAsync(dto.SuministroId);
+    //    if (suministro == null)
+    //        return NotFound(new { mensaje = "El suministro o contrato no fue encontrado." });
 
-        // 1. Calcular costo estimado (ej: 7.50 por kWh)
-        decimal costoTotal = dto.KilovatiosHora * 7.50m;
+    //    // 1. Calcular costo estimado (ej: 7.50 por kWh)
+    //    decimal costoTotal = dto.KilovatiosHora * 7.50m;
 
-        // 2. Registrar el consumo mensual
-        var nuevoConsumo = new ConsumoMensual
-        {
-            SuministroId = dto.SuministroId,
-            Anio = dto.Anio,
-            Mes = dto.Mes,
-            KilovatiosHora = dto.KilovatiosHora,
-            CostoEstimado = costoTotal
-        };
+    //    // 2. Registrar el consumo mensual
+    //    var nuevoConsumo = new ConsumoMensual
+    //    {
+    //        SuministroId = dto.SuministroId,
+    //        Anio = dto.Anio,
+    //        Mes = dto.Mes,
+    //        KilovatiosHora = dto.KilovatiosHora,
+    //        CostoEstimado = costoTotal
+    //    };
 
-        // CORREGIDO AQUÍ: Usamos _context.Consumos tal como está en tu DbContext
-        _context.Consumos.Add(nuevoConsumo);
+    //    // CORREGIDO AQUÍ: Usamos _context.Consumos tal como está en tu DbContext
+    //    _context.Consumos.Add(nuevoConsumo);
 
-        // 3. Emitir la factura asociada
-        var nuevaFactura = new Factura
-        {
-            SuministroId = dto.SuministroId,
-            Monto = costoTotal,
-            Estado = "Pendiente",
-            FechaEmision = DateTime.UtcNow,
-            FechaVencimiento = DateTime.UtcNow.AddDays(30)
-        };
-        _context.Facturas.Add(nuevaFactura);
+    //    // 3. Emitir la factura asociada
+    //    var nuevaFactura = new Factura
+    //    {
+    //        SuministroId = dto.SuministroId,
+    //        Monto = costoTotal,
+    //        Estado = "Pendiente",
+    //        FechaEmision = DateTime.UtcNow,
+    //        FechaVencimiento = DateTime.UtcNow.AddDays(30)
+    //    };
+    //    _context.Facturas.Add(nuevaFactura);
 
-        await _context.SaveChangesAsync();
+    //    await _context.SaveChangesAsync();
 
-        _logger.LogInformation("El administrador {Admin} registró consumo mensual y emitió factura para el suministro ID {SuministroId}", User.Id(), dto.SuministroId);
+    //    _logger.LogInformation("El administrador {Admin} registró consumo mensual y emitió factura para el suministro ID {SuministroId}", User.Id(), dto.SuministroId);
 
-        return Ok(new { mensaje = "Consumo registrado y factura emitida exitosamente." });
-    }
+    //    return Ok(new { mensaje = "Consumo registrado y factura emitida exitosamente." });
+    //}
 }
 
 
