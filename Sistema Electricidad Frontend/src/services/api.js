@@ -91,6 +91,13 @@ export const getSuministrosAdmin = async () => {
   return res.data;
 };
 
+export const simularSuministro = async (datos) =>
+  (await api.post('/admin/suministros/simular', datos)).data;
+
+export const crearSuministroAdmin = async (datos) =>
+  (await api.post('/admin/suministros', datos)).data;
+
+
 export const registrarConsumoYFactura = async (datos) => {
   const res = await api.post('/admin/suministros/consumo-factura', datos);
   return res.data;
@@ -109,5 +116,9 @@ export const cambiarEstadoAviso = async (id, activo) =>
 export const getReportesAdmin = async () => (await api.get('/admin/reportes')).data;
 export const cambiarEstadoReporte = async (id, estado, nota) =>
   (await api.patch(`/admin/reportes/${id}/estado`, { estado, nota })).data;
+
+
+export const pagarFacturaApi = (facturaId, metodo) =>
+  api.post('/pagos', { facturaId, metodo }).then((r) => r.data);
 
 export default api;

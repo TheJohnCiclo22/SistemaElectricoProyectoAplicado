@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
 import { getSuministrosAdmin, mensajeDeError } from '../../services/api';
 import '../../styles/AdminSuministros.css';
+import NuevoSuministro from './NuevoSuministro';
 
 export default function AdminSuministros() {
   const [suministros, setSuministros] = useState([]);
   const [busqueda, setBusqueda] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-
+  const [mostrarForm, setMostrarForm] = useState(false);
   useEffect(() => {
     let activo = true;
 
@@ -71,6 +72,14 @@ export default function AdminSuministros() {
           <span className="admin-suministros__total-label">Total de contratos</span>
           <strong>{suministros.length}</strong>
         </div>
+
+        <button
+          type="button"
+          className="admin-suministros__nuevo"
+          onClick={() => setMostrarForm((v) => !v)}
+        >
+          {mostrarForm ? 'Cerrar formulario' : 'Nuevo suministro'}
+        </button>
       </header>
 
       {error && (
@@ -83,6 +92,12 @@ export default function AdminSuministros() {
         </div>
       )}
 
+      {mostrarForm && (
+        <NuevoSuministro
+          onCerrar={() => setMostrarForm(false)}
+          onCreado={(nuevo) => setSuministros((prev) => [nuevo, ...prev])}
+        />
+      )}
       <section className="admin-suministros__panel" aria-label="Listado de suministros">
         <div className="admin-suministros__toolbar">
           <div>

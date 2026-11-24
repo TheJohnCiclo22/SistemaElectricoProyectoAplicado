@@ -208,7 +208,8 @@ public class AdminSuministrosController : ControllerBase
                     Metodo = i % 2 == 0 ? "Tarjeta" : "Transferencia",
                     Estado = "Aprobado",
                     EsSimulado = true,
-                    FechaPago = emision.AddDays(10)
+                    FechaPago = emision.AddDays(10),
+                    Referencia = $"PAG-{contrato.Replace("CNT-", "")}-{fecha:yyMM}"
                 });
             }
         }

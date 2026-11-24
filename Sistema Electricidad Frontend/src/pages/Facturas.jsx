@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
-import { getSuministrosByUsuario } from '../services/api';
 import './Facturas.css';
+import { getSuministrosByUsuario, pagarFacturaApi } from '../services/api';
 
 export default function Facturas() {
   const [facturas, setFacturas] = useState([]);
@@ -11,6 +11,7 @@ export default function Facturas() {
 
   const navigate = useNavigate();
   const { usuario } = useAuth();
+  const [pagandoId, setPagandoId] = useState(null);
 
   useEffect(() => {
     getSuministrosByUsuario(usuario.id)
@@ -65,11 +66,25 @@ export default function Facturas() {
     return 'factura-estado pendiente';
   };
 
-  const pagarFactura = (factura) => {
-    alert(
-      `Pago simulado de la factura ${factura.numeroFactura}.\n` +
-      `Importe: $${formatearMonto(factura.monto)}`
+  const pagarFactura = async (factura) => {
+    const confirmar = window.confirm(
+      `¿Confirmas el pago simulado de la factura ${factura.numeroFactura} ` +
+      `por $${formatearMonto(factura.monto)}?`
     );
+    if (!confirmar) return;
+
+    try {
+      setPagandoId(factura.id);
+      await pagarFacturaApi(factura.id, 'Tarjeta (simulado)');
+      setFacturas((prev) =>
+        prev.map((f) => (f.id === factura.id ? { ...f, estado: 'Pagada' } : f))
+      );
+    } catch (err) {
+      console.error('Error al pagar:', err);
+      alert(err.response?.data?.mensaje ?? 'No se pudo procesar el pago.');
+    } finally {
+      setPagandoId(null);
+    }
   };
 
   const facturasFiltradas = facturas.filter((fac) => {
@@ -223,24 +238,37 @@ export default function Facturas() {
                     <strong>${formatearMonto(fac.monto)}</strong>
                   </div>
 
-                  <button
-                    type="button"
-                    className="facturas-back-button"
-                    style={{ marginRight: '8px', padding: '8px 12px', fontSize: '0.9rem' }}
-                    onClick={() => navigate(`/facturas/${fac.id}`)}
-                  >
-                    Ver factura
-                  </button>
+                  {fac.estado === 'Pagada' && (
+                    <button
+                      type="button"
+                      className="facturas-back-button"
+                      style={{ marginRight: '8px', padding: '8px 12px', fontSize: '0.9rem' }}
+                      onClick={() => navigate(`/facturas/${fac.id}`)}
+                    >
+                      Ver factura
+                    </button>
+                  )}
 
                   {fac.estado !== 'Pagada' && (
                     <button
                       type="button"
                       className="factura-pagar-button"
+                      disabled={pagandoId === fac.id}
                       onClick={() => pagarFactura(fac)}
                     >
-                      Pagar factura <span aria-hidden="true">→</span>
+                      {pagandoId === fac.id ? (
+                        'Procesando...'
+                      ) : (
+                        <>
+                          Pagar factura <span aria-hidden="true">→</span>
+                        </>
+                      )}
                     </button>
                   )}
+
+
+
+
                 </div>
               </article>
             ))}

@@ -48,7 +48,12 @@ builder.Services
             RoleClaimType = "role"
         };
     });
-builder.Services.AddAuthorization();
+
+builder.Services.AddAuthorization(o =>
+{
+    o.AddPolicy("Gestion", p => p.RequireRole("Administrador", "Empleado"));
+    o.AddPolicy("SoloAdmin", p => p.RequireRole("Administrador"));
+});
 
 
 builder.Services.AddControllers();

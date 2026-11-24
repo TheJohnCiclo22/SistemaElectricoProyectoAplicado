@@ -1,4 +1,6 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SistemaElectricidad_API.Data;
 
@@ -6,6 +8,7 @@ namespace SistemaElectricidad_API.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize]
 public class FacturasController : ControllerBase
 {
     private readonly AppDbContext _context;
@@ -15,13 +18,27 @@ public class FacturasController : ControllerBase
         _context = context;
     }
 
+    private int? UsuarioActualId()
+    {
+        var sub = User.FindFirst("sub")?.Value
+               ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        return int.TryParse(sub, out var id) ? id : null;
+    }
+
     // GET: api/facturas?suministroId=1&estado=Pendiente
     [HttpGet]
     public async Task<ActionResult<IEnumerable<FacturaDto>>> ObtenerFacturas(
         [FromQuery] int? suministroId,
         [FromQuery] string? estado)
     {
+        var usuarioId = UsuarioActualId();
+        if (usuarioId is null) return Unauthorized();
+
         var query = _context.Facturas.AsNoTracking().AsQueryable();
+
+        // Un cliente solo ve las facturas de sus propios suministros
+        if (!User.IsInRole("Administrador"))
+            query = query.Where(f => f.Suministro!.UsuarioId == usuarioId.Value);
 
         if (suministroId.HasValue)
             query = query.Where(f => f.SuministroId == suministroId.Value);
@@ -45,12 +62,21 @@ public class FacturasController : ControllerBase
     }
 
     // GET: api/facturas/5
+    // El documento de la factura solo se entrega si está pagada
     [HttpGet("{id:int}")]
     public async Task<ActionResult<FacturaDto>> ObtenerFactura(int id)
     {
-        var factura = await _context.Facturas
-            .AsNoTracking()
-            .Where(f => f.Id == id)
+        var usuarioId = UsuarioActualId();
+        if (usuarioId is null) return Unauthorized();
+
+        var query = _context.Facturas.AsNoTracking().Where(f => f.Id == id);
+
+        if (!User.IsInRole("Administrador"))
+            query = query.Where(f =>
+                f.Suministro!.UsuarioId == usuarioId.Value &&
+                f.Estado == "Pagada");
+
+        var factura = await query
             .Select(f => new FacturaDto(
                 f.Id,
                 f.NumeroFactura,
@@ -61,6 +87,7 @@ public class FacturasController : ControllerBase
                 f.Estado))
             .FirstOrDefaultAsync();
 
+        // Mismo 404 si no existe, no es tuya o no está pagada: no revela qué facturas existen
         if (factura is null)
             return NotFound();
 
@@ -68,7 +95,6 @@ public class FacturasController : ControllerBase
     }
 }
 
-// Lo que la API devuelve al frontend (más adelante conviene moverlo a una carpeta Dtos)
 public record FacturaDto(
     int Id,
     string NumeroFactura,
