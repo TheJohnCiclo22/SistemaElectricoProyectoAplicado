@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
+import { useAuth } from '../../context/AuthContext';
 import {
-  getUsuariosAdmin,
+  getClientesAdmin,
   getSectores,
   simularSuministro,
   crearSuministroAdmin,
@@ -21,6 +22,7 @@ const fechaCorta = (iso) =>
   iso ? new Date(iso).toLocaleDateString('es', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
 
 export default function NuevoSuministro({ onCreado, onCerrar }) {
+  const { esAdmin } = useAuth();
   const [clientes, setClientes] = useState([]);
   const [sectores, setSectores] = useState([]);
   const [cargandoListas, setCargandoListas] = useState(true);
@@ -29,7 +31,7 @@ export default function NuevoSuministro({ onCreado, onCerrar }) {
   const [direccion, setDireccion] = useState('');
   const [sector, setSector] = useState('');
 
-  const [simular, setSimular] = useState(true);
+  const [simular, setSimular] = useState(esAdmin);
   const [meses, setMeses] = useState(12);
   const [consumoPromedio, setConsumoPromedio] = useState(250);
   const [incluirVencida, setIncluirVencida] = useState(false);
@@ -44,13 +46,11 @@ export default function NuevoSuministro({ onCreado, onCerrar }) {
   useEffect(() => {
     let activo = true;
 
-    Promise.all([getUsuariosAdmin(), getSectores()])
+    Promise.all([getClientesAdmin(), getSectores()])
       .then(([usuarios, listaSectores]) => {
         if (!activo) return;
 
-        const soloClientes = (Array.isArray(usuarios) ? usuarios : []).filter(
-          (u) => (u.rol ?? u.Rol) === 'Cliente'
-        );
+        const soloClientes = Array.isArray(usuarios) ? usuarios : [];
         const nombresSector = (Array.isArray(listaSectores) ? listaSectores : []).map((s) =>
           typeof s === 'string' ? s : s.nombre
         );
@@ -129,7 +129,7 @@ export default function NuevoSuministro({ onCreado, onCerrar }) {
     }
     if (!sector) return setError('Selecciona un sector.');
 
-    if (simular) {
+    if (esAdmin && simular) {
       const problema = validarSimulacion();
       if (problema) return setError(problema);
     }
@@ -140,7 +140,7 @@ export default function NuevoSuministro({ onCreado, onCerrar }) {
         usuarioId: Number(usuarioId),
         direccion: textoDireccion,
         sector,
-        simulacion: simular ? parametrosSimulacion(semilla) : null,
+        simulacion: esAdmin && simular ? parametrosSimulacion(semilla) : null,
       });
 
       setExito(`Se creó el contrato ${creado.numeroContrato} para ${creado.nombreCliente}.`);
@@ -224,6 +224,7 @@ export default function NuevoSuministro({ onCreado, onCerrar }) {
           </label>
         </div>
 
+        {esAdmin && (
         <label className="nuevo-sum__check">
           <input type="checkbox" checked={simular} onChange={(e) => cambiar(setSimular)(e.target.checked)} />
           <span>
@@ -231,8 +232,9 @@ export default function NuevoSuministro({ onCreado, onCerrar }) {
             <small>Genera historial de prueba para que el cliente tenga datos desde el primer día.</small>
           </span>
         </label>
+        )}
 
-        {simular && (
+        {esAdmin && simular && (
           <div className="nuevo-sum__simulacion">
             <div className="nuevo-sum__grid">
               <label className="nuevo-sum__campo">

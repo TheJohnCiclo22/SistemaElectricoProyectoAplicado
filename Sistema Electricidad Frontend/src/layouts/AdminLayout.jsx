@@ -5,18 +5,19 @@ import '../styles/dashboard.css';
 import '../styles/layout.css';
 import '../styles/admin.css';
 
-// Al añadir una sección nueva del panel, agrégala aquí y en App.jsx
+// Al añadir una sección nueva del panel, agrégala aquí y en App.jsx.
+// soloAdmin: el empleado no la ve ni puede entrar por URL (App.jsx y la API también lo impiden).
 const ENLACES_ADMIN = [
   { ruta: '/admin', texto: 'Resumen', fin: true },
   { ruta: '/admin/avisos', texto: 'Avisos' },
   { ruta: '/admin/suministros', texto: 'Suministros' },
-  {ruta: '/admin/simular', texto: 'Simular Consumo' },
   { ruta: '/admin/reportes', texto: 'Reportes' },
-  { ruta: '/admin/usuarios', texto: 'Usuarios' },
+  { ruta: '/admin/simular', texto: 'Simular Consumo', soloAdmin: true },
+  { ruta: '/admin/usuarios', texto: 'Usuarios', soloAdmin: true },
 ];
 
 export default function AdminLayout() {
-  const { usuario, cerrarSesion } = useAuth();
+  const { usuario, esAdmin, cerrarSesion } = useAuth();
   const navigate = useNavigate();
 
   const salir = () => {
@@ -24,17 +25,19 @@ export default function AdminLayout() {
     navigate('/', { replace: true });
   };
 
+  const enlaces = ENLACES_ADMIN.filter((e) => !e.soloAdmin || esAdmin);
+
   return (
     <>
       <header className="app-nav">
         <div className="app-nav-inner">
           <span className="app-brand">
             <MarcaLumora />
-            <span className="app-etiqueta">Administración</span>
+            <span className="app-etiqueta">{esAdmin ? 'Administración' : 'Gestión'}</span>
           </span>
 
-          <nav className="app-links" aria-label="Administración">
-            {ENLACES_ADMIN.map((e) => (
+          <nav className="app-links" aria-label={esAdmin ? 'Administración' : 'Gestión'}>
+            {enlaces.map((e) => (
               <NavLink key={e.ruta} to={e.ruta} end={e.fin}>
                 {e.texto}
               </NavLink>

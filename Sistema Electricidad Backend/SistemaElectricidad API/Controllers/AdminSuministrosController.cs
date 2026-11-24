@@ -9,7 +9,7 @@ namespace SistemaElectricidad_API.Controllers;
 // Alta de suministros y simulación de consumo y facturas de prueba. Solo para administradores.
 [ApiController]
 [Route("api/admin/suministros")]
-[Authorize(Roles = "Administrador")]
+[Authorize(Policy = "Gestion")]
 public class AdminSuministrosController : ControllerBase
 {
     private const decimal TarifaKwh = 7.50m; // misma tarifa de referencia que usa el seeder
@@ -50,6 +50,7 @@ public class AdminSuministrosController : ControllerBase
 
     // POST: api/admin/suministros/simular
     // Genera una vista previa sin guardar nada. La misma semilla produce siempre los mismos datos.
+    [Authorize(Policy = "SoloAdmin")]
     [HttpPost("simular")]
     public async Task<ActionResult<SimulacionResultadoDto>> Simular([FromBody] SimulacionDto dto)
     {
@@ -69,10 +70,16 @@ public class AdminSuministrosController : ControllerBase
     }
 
     // POST: api/admin/suministros
+   
     [HttpPost]
     public async Task<ActionResult<SuministroGestionDto>> Crear([FromBody] CrearSuministroDto dto)
     {
+
+        if (dto.Simulacion is not null && !User.IsInRole("Administrador"))
+            return Forbid();
+
         var direccion = dto.Direccion.Trim();
+
 
         if (direccion.Length < 5 || direccion.Length > 250)
             return BadRequest(new { mensaje = "Escribe la dirección del servicio (entre 5 y 250 caracteres)." });
@@ -218,6 +225,7 @@ public class AdminSuministrosController : ControllerBase
     }
 
     // POST: api/admin/suministros/consumo-factura
+    [Authorize(Policy = "SoloAdmin")]
     [HttpPost("consumo-factura")]
     public async Task<ActionResult> RegistrarConsumoYFacturaUnico([FromBody] RegistrarConsumoUnicoDto dto)
     {

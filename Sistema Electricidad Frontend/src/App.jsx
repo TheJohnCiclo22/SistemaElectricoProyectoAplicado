@@ -6,16 +6,17 @@ import AdminLayout from './layouts/AdminLayout';
 import Login from './pages/Login';
 import Home from './pages/Home';
 import Facturas from './pages/Facturas';
+import FacturaDetalle from './pages/FacturaDetalle';
 import Reportes from './pages/Reportes';
 import Avisos from './pages/Avisos';
 
 import AdminInicio from './pages/admin/AdminInicio';
 import AdminAvisos from './pages/admin/AdminAvisos';
 import AdminReportes from './pages/admin/AdminReportes';
-import AdminUsuarios from './pages/admin/AdminUsuarios';
-import AdminSimulacion from './pages/admin/AdminSimulacion'; 
-import FacturaDetalle from './pages/FacturaDetalle';
 import AdminSuministros from './pages/admin/AdminSuministros';
+import AdminUsuarios from './pages/admin/AdminUsuarios';
+import AdminSimulacion from './pages/admin/AdminSimulacion';
+
 function App() {
   return (
     <BrowserRouter>
@@ -34,15 +35,19 @@ function App() {
             </Route>
           </Route>
 
-          {/* Área de administración */}
-          <Route element={<RutaProtegida rol="Administrador" />}>
+          {/* Área de gestión: empleados y administradores */}
+          <Route element={<RutaProtegida rol="Personal" />}>
             <Route element={<AdminLayout />}>
               <Route path="/admin" element={<AdminInicio />} />
               <Route path="/admin/avisos" element={<AdminAvisos />} />
               <Route path="/admin/suministros" element={<AdminSuministros />} />
               <Route path="/admin/reportes" element={<AdminReportes />} />
-              <Route path="/admin/usuarios" element={<AdminUsuarios />} />
-              <Route path="/admin/simular" element={<AdminSimulacion />} /> 
+
+              {/* Solo administradores */}
+              <Route element={<RutaProtegida rol="Administrador" />}>
+                <Route path="/admin/usuarios" element={<AdminUsuarios />} />
+                <Route path="/admin/simular" element={<AdminSimulacion />} />
+              </Route>
             </Route>
           </Route>
 

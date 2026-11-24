@@ -103,6 +103,8 @@ export const registrarConsumoYFactura = async (datos) => {
   return res.data;
 };
 
+export const getClientesAdmin = async () => (await api.get('/admin/clientes')).data;
+
 export const getUsuariosAdmin = async () => (await api.get('/admin/usuarios')).data;
 export const cambiarRolUsuario = async (id, rol) =>
   (await api.patch(`/admin/usuarios/${id}/rol`, { rol })).data;

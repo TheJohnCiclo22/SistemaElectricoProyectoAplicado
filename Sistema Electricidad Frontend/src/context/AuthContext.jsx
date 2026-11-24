@@ -1,5 +1,6 @@
 import { createContext, useContext, useState } from 'react';
 import { CLAVE_SESION, login, registrar } from '../services/api';
+import { esPersonal } from '../utils/roles';
 
 const AuthContext = createContext(null);
 
@@ -42,6 +43,8 @@ export function AuthProvider({ children }) {
       value={{
         usuario,
         esAdmin: usuario?.rol === 'Administrador',
+        esEmpleado: usuario?.rol === 'Empleado',
+        esPersonal: esPersonal(usuario?.rol),
         iniciarSesion,
         crearCuenta,
         cerrarSesion,

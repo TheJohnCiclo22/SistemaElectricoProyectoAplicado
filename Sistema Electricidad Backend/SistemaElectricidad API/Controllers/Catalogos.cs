@@ -10,7 +10,8 @@ public static class Catalogos
     public static readonly string[] TiposReporte =
         { "Averia", "SinServicio", "FluctuacionVoltaje", "MedidorDañado", "Otro" };
 
-    public static readonly string[] Roles = { "Cliente", "Administrador" };
+    // El visitante no es un rol: es quien no ha iniciado sesión
+    public static readonly string[] Roles = { "Cliente", "Empleado", "Administrador" };
 
     // Estados a los que puede pasar un reporte desde cada estado
     public static readonly Dictionary<string, string[]> TransicionesReporte = new()
