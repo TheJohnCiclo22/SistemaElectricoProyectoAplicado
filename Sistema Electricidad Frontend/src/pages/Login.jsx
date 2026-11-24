@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { getSectores, mensajeDeError } from '../services/api';
 import MarcaLumora from '../components/MarcaLumora';
 import '../styles/auth.css';
+import { rutaInicio } from '../utils/roles';
 
 const CAMPOS_VACIOS = {
   nombreCompleto: '',
@@ -14,7 +15,7 @@ const CAMPOS_VACIOS = {
   sector: '',
 };
 
-const destinoPorRol = (usuario) => (usuario.rol === 'Administrador' ? '/admin' : '/inicio');
+const destinoPorRol = (usuario) => rutaInicio(usuario.rol);
 
 function validar(modo, c) {
   const errores = {};

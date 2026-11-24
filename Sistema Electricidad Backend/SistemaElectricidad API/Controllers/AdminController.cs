@@ -10,7 +10,7 @@ namespace SistemaElectricidad_API.Controllers;
 // Resumen del sistema y gestión de usuarios. Solo para administradores.
 [ApiController]
 [Route("api/admin")]
-[Authorize(Roles = "Administrador")]
+[Authorize(Policy = "Gestion")]
 public class AdminController : ControllerBase
 {
     private readonly AppDbContext _context;
@@ -42,6 +42,7 @@ public class AdminController : ControllerBase
     }
 
     // GET: api/admin/usuarios
+    [Authorize(Policy = "SoloAdmin")]
     [HttpGet("usuarios")]
     public async Task<ActionResult<IEnumerable<UsuarioAdminDto>>> ObtenerUsuarios()
     {
@@ -61,6 +62,7 @@ public class AdminController : ControllerBase
     }
 
     // PATCH: api/admin/usuarios/3/rol  { "rol": "Administrador" }
+    [Authorize(Policy = "SoloAdmin")]
     [HttpPatch("usuarios/{id:int}/rol")]
     public async Task<ActionResult<UsuarioAdminDto>> CambiarRol(int id, [FromBody] CambiarRolDto dto)
     {

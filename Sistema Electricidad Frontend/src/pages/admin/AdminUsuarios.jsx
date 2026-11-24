@@ -36,7 +36,7 @@ export default function AdminUsuarios() {
     <>
       <header className="page-header">
         <h1>Usuarios</h1>
-        <p>Consulta las cuentas registradas y asigna el rol de administrador a quien corresponda.</p>
+        <p>Consulta las cuentas registradas y asigna el rol que corresponda a cada persona.</p>
       </header>
 
       {error && <p className="admin-error">{error}</p>}

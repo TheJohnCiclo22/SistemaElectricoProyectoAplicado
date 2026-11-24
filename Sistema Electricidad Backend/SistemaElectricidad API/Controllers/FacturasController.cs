@@ -25,6 +25,9 @@ public class FacturasController : ControllerBase
         return int.TryParse(sub, out var id) ? id : null;
     }
 
+
+    private bool EsPersonal() => User.IsInRole("Administrador") || User.IsInRole("Empleado");
+
     // GET: api/facturas?suministroId=1&estado=Pendiente
     [HttpGet]
     public async Task<ActionResult<IEnumerable<FacturaDto>>> ObtenerFacturas(
@@ -37,7 +40,7 @@ public class FacturasController : ControllerBase
         var query = _context.Facturas.AsNoTracking().AsQueryable();
 
         // Un cliente solo ve las facturas de sus propios suministros
-        if (!User.IsInRole("Administrador"))
+        if (!EsPersonal())
             query = query.Where(f => f.Suministro!.UsuarioId == usuarioId.Value);
 
         if (suministroId.HasValue)

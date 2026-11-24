@@ -9,7 +9,7 @@ namespace SistemaElectricidad_API.Controllers;
 // Revisión y seguimiento de los reportes de todos los clientes. Solo para administradores.
 [ApiController]
 [Route("api/admin/reportes")]
-[Authorize(Roles = "Administrador")]
+[Authorize(Policy = "Gestion")]
 public class AdminReportesController : ControllerBase
 {
     private readonly AppDbContext _context;

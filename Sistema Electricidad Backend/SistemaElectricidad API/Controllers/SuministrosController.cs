@@ -60,7 +60,7 @@ public class SuministrosController : ControllerBase
         return Ok(suministros);
     }
 
-    [Authorize(Roles = "Administrador")]
+    [Authorize(Policy = "Gestion")]
     [HttpGet]
     public async Task<ActionResult<IEnumerable<SuministroAdminDto>>> ObtenerTodos()
     {

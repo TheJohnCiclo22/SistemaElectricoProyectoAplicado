@@ -28,5 +28,5 @@ export const claseEstado = (estado) =>
   estado === 'Resuelto' || estado === 'Cerrado' ? 'status-resolved' : 'status-pending';
 
 export const TIPOS_AVISO = ['Informativo', 'Mantenimiento', 'Interrupcion', 'Facturacion'];
-export const ROLES = ['Cliente', 'Administrador'];
+export const ROLES = ['Cliente', 'Empleado', 'Administrador'];
 export const ESTADOS_REPORTE = ['Recibido', 'EnRevision', 'Asignado', 'EnAtencion', 'Resuelto', 'Cerrado'];

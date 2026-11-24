@@ -9,7 +9,7 @@ namespace SistemaElectricidad_API.Controllers;
 // Publicación y gestión de avisos. Solo para administradores.
 [ApiController]
 [Route("api/admin/avisos")]
-[Authorize(Roles = "Administrador")]
+[Authorize(Policy = "Gestion")]
 public class AdminAvisosController : ControllerBase
 {
     private readonly AppDbContext _context;
