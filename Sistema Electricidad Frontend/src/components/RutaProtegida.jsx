@@ -1,8 +1,8 @@
 import { Navigate, Outlet } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
-// Cuando el login pase a /acceso (paso 2), solo hay que cambiar esta constante
-const RUTA_ACCESO = '/';
+// Quien no ha iniciado sesión es enviado al login
+const RUTA_ACCESO = '/acceso';
 
 // rol="Cliente":       área de clientes (el personal va a su panel).
 // rol="Personal":      empleados y administradores.

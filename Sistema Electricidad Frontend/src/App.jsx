@@ -3,6 +3,7 @@ import { AuthProvider } from './context/AuthContext';
 import RutaProtegida from './components/RutaProtegida';
 import ClienteLayout from './layouts/ClienteLayout';
 import AdminLayout from './layouts/AdminLayout';
+import Bienvenida from './pages/Bienvenida';
 import Login from './pages/Login';
 import Home from './pages/Home';
 import Facturas from './pages/Facturas';
@@ -22,7 +23,9 @@ function App() {
     <BrowserRouter>
       <AuthProvider>
         <Routes>
-          <Route path="/" element={<Login />} />
+          {/* Páginas públicas (visitante, sin sesión) */}
+          <Route path="/" element={<Bienvenida />} />
+          <Route path="/acceso" element={<Login />} />
 
           {/* Área de clientes */}
           <Route element={<RutaProtegida rol="Cliente" />}>
