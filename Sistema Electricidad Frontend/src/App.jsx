@@ -5,6 +5,7 @@ import ClienteLayout from './layouts/ClienteLayout';
 import AdminLayout from './layouts/AdminLayout';
 import Bienvenida from './pages/Bienvenida';
 import Login from './pages/Login';
+import SolicitarServicio from './pages/SolicitarServicio';
 import Home from './pages/Home';
 import Facturas from './pages/Facturas';
 import FacturaDetalle from './pages/FacturaDetalle';
@@ -12,10 +13,12 @@ import Reportes from './pages/Reportes';
 import Avisos from './pages/Avisos';
 
 import AdminInicio from './pages/admin/AdminInicio';
+import AdminSolicitudes from './pages/admin/AdminSolicitudes';
 import AdminAvisos from './pages/admin/AdminAvisos';
 import AdminReportes from './pages/admin/AdminReportes';
 import AdminSuministros from './pages/admin/AdminSuministros';
 import AdminUsuarios from './pages/admin/AdminUsuarios';
+import AdminUsuarioDetalle from './pages/admin/AdminUsuarioDetalle';
 import AdminSimulacion from './pages/admin/AdminSimulacion';
 
 function App() {
@@ -26,6 +29,7 @@ function App() {
           {/* Páginas públicas (visitante, sin sesión) */}
           <Route path="/" element={<Bienvenida />} />
           <Route path="/acceso" element={<Login />} />
+          <Route path="/solicitar" element={<SolicitarServicio />} />
 
           {/* Área de clientes */}
           <Route element={<RutaProtegida rol="Cliente" />}>
@@ -42,6 +46,7 @@ function App() {
           <Route element={<RutaProtegida rol="Personal" />}>
             <Route element={<AdminLayout />}>
               <Route path="/admin" element={<AdminInicio />} />
+              <Route path="/admin/solicitudes" element={<AdminSolicitudes />} />
               <Route path="/admin/avisos" element={<AdminAvisos />} />
               <Route path="/admin/suministros" element={<AdminSuministros />} />
               <Route path="/admin/reportes" element={<AdminReportes />} />
@@ -49,6 +54,7 @@ function App() {
               {/* Solo administradores */}
               <Route element={<RutaProtegida rol="Administrador" />}>
                 <Route path="/admin/usuarios" element={<AdminUsuarios />} />
+                <Route path="/admin/usuarios/:id" element={<AdminUsuarioDetalle />} />
                 <Route path="/admin/simular" element={<AdminSimulacion />} />
               </Route>
             </Route>

@@ -9,6 +9,7 @@ import '../styles/admin.css';
 // soloAdmin: el empleado no la ve ni puede entrar por URL (App.jsx y la API también lo impiden).
 const ENLACES_ADMIN = [
   { ruta: '/admin', texto: 'Resumen', fin: true },
+  { ruta: '/admin/solicitudes', texto: 'Solicitudes' },
   { ruta: '/admin/avisos', texto: 'Avisos' },
   { ruta: '/admin/suministros', texto: 'Suministros' },
   { ruta: '/admin/reportes', texto: 'Reportes' },

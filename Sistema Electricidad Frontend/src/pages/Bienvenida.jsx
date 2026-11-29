@@ -88,8 +88,8 @@ export default function Bienvenida() {
               <Link to="/acceso" className="bv-boton bv-boton--ambar">
                 Iniciar sesión
               </Link>
-              <Link to="/acceso?modo=registro" className="bv-boton bv-boton--contorno">
-                Registrar nuevo servicio
+              <Link to="/solicitar" className="bv-boton bv-boton--contorno">
+                Solicitar servicio
               </Link>
             </div>
           </div>

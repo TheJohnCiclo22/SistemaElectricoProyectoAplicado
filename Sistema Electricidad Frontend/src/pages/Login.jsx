@@ -1,41 +1,27 @@
 import { useState } from 'react';
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { mensajeDeError } from '../services/api';
 import MarcaLumora from '../components/MarcaLumora';
-import SectorAutocomplete from '../components/SectorAutocomplete';
-import '../styles/auth.css';
 import { rutaInicio } from '../utils/roles';
-import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
+import '../styles/auth.css';
 
 const CAMPOS_VACIOS = {
-  nombreCompleto: '',
   email: '',
   password: '',
-  confirmar: '',
-  direccion: '',
-  sector: null,
 };
 
 const destinoPorRol = (usuario) => rutaInicio(usuario.rol);
 
-function validar(modo, c) {
+function validar(c) {
   const errores = {};
 
-  if (!/^\S+@\S+\.\S+$/.test(c.email.trim())) errores.email = 'Escribe un correo válido.';
-
-  if (modo === 'login') {
-    if (!c.password) errores.password = 'Escribe tu contraseña.';
-    return errores;
+  if (!/^\S+@\S+\.\S+$/.test(c.email.trim())) {
+    errores.email = 'Escribe un correo válido.';
   }
 
-  if (c.nombreCompleto.trim().length < 3) errores.nombreCompleto = 'Escribe tu nombre completo.';
-  if (c.password.length < 8 || !/[A-Za-z]/.test(c.password) || !/\d/.test(c.password)) {
-    errores.password = 'Usa al menos 8 caracteres, con letras y números.';
-  }
-  if (c.confirmar !== c.password) errores.confirmar = 'Las contraseñas no coinciden.';
-  if (c.direccion.trim().length < 5) errores.direccion = 'Escribe la dirección del servicio.';
-  if (!c.sector?.nombreCompleto) {
-    errores.sector = 'Busca tu sector y selecciona una ubicación de la lista.';
+  if (!c.password) {
+    errores.password = 'Escribe tu contraseña.';
   }
 
   return errores;
@@ -56,19 +42,17 @@ function Campo({ id, etiqueta, error, children }) {
 }
 
 export default function Login() {
-  const { usuario, iniciarSesion, crearCuenta } = useAuth();
+  const { usuario, iniciarSesion } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
-  const [modo, setModo] = useState(
-    searchParams.get('modo') === 'registro' ? 'registro' : 'login'
-  );
   const [campos, setCampos] = useState(CAMPOS_VACIOS);
   const [errores, setErrores] = useState({});
   const [errorServidor, setErrorServidor] = useState('');
   const [enviando, setEnviando] = useState(false);
 
   if (usuario) return <Navigate to={destinoPorRol(usuario)} replace />;
+  if (searchParams.get('modo') === 'registro') return <Navigate to="/solicitar" replace />;
 
   const cambiar = (campo) => (e) => setCampos({ ...campos, [campo]: e.target.value });
 
@@ -80,32 +64,16 @@ export default function Login() {
     'aria-describedby': errores[campo] ? `auth-${campo}-error` : undefined,
   });
 
-  const cambiarModo = (nuevo) => {
-    setModo(nuevo);
-    setErrores({});
-    setErrorServidor('');
-    setCampos({ ...CAMPOS_VACIOS, email: campos.email });
-  };
-
   async function enviar(e) {
     e.preventDefault();
-    const encontrados = validar(modo, campos);
+    const encontrados = validar(campos);
     setErrores(encontrados);
     setErrorServidor('');
     if (Object.keys(encontrados).length > 0) return;
 
     setEnviando(true);
     try {
-      const sesion =
-        modo === 'login'
-          ? await iniciarSesion(campos.email.trim(), campos.password)
-          : await crearCuenta({
-              nombreCompleto: campos.nombreCompleto.trim(),
-              email: campos.email.trim(),
-              password: campos.password,
-              direccion: campos.direccion.trim(),
-              sector: campos.sector,
-            });
+      const sesion = await iniciarSesion(campos.email.trim(), campos.password);
       navigate(destinoPorRol(sesion), { replace: true });
     } catch (err) {
       setErrorServidor(mensajeDeError(err));
@@ -114,14 +82,12 @@ export default function Login() {
     }
   }
 
-  const esLogin = modo === 'login';
-
   return (
     <div className="auth">
       <aside className="auth-marca">
-        <span className="auth-logo">
+        <Link to="/" className="auth-logo" style={{ textDecoration: 'none' }}>
           <MarcaLumora />
-        </span>
+        </Link>
 
         <div>
           <h1>Tu servicio eléctrico, siempre a la vista.</h1>
@@ -160,23 +126,15 @@ export default function Login() {
 
       <main className="auth-formulario">
         <form className="auth-form" onSubmit={enviar} noValidate>
-          <h2>{esLogin ? 'Inicia sesión' : 'Crea tu cuenta'}</h2>
+          <h2>Inicia sesión</h2>
           <p className="auth-ayuda">
-            {esLogin
-              ? 'Entra con el correo y la contraseña de tu cuenta.'
-              : 'Registra tu cuenta y el servicio que quieres gestionar.'}
+            Entra con el correo y la contraseña de tu cuenta.
           </p>
 
           {errorServidor && (
             <p className="auth-error" role="alert">
               {errorServidor}
             </p>
-          )}
-
-          {!esLogin && (
-            <Campo id="auth-nombreCompleto" etiqueta="Nombre completo" error={errores.nombreCompleto}>
-              <input type="text" autoComplete="name" {...props('nombreCompleto')} />
-            </Campo>
           )}
 
           <Campo id="auth-email" etiqueta="Correo electrónico" error={errores.email}>
@@ -186,51 +144,23 @@ export default function Login() {
           <Campo id="auth-password" etiqueta="Contraseña" error={errores.password}>
             <input
               type="password"
-              autoComplete={esLogin ? 'current-password' : 'new-password'}
+              autoComplete="current-password"
               {...props('password')}
             />
           </Campo>
 
-          {!esLogin && (
-            <>
-              <Campo id="auth-confirmar" etiqueta="Repite la contraseña" error={errores.confirmar}>
-                <input type="password" autoComplete="new-password" {...props('confirmar')} />
-              </Campo>
-
-              <Campo id="auth-direccion" etiqueta="Dirección del servicio" error={errores.direccion}>
-                <input type="text" autoComplete="street-address" {...props('direccion')} />
-              </Campo>
-
-              <Campo id="auth-sector" etiqueta="Sector o barrio" error={errores.sector}>
-                <SectorAutocomplete
-                  id="auth-sector"
-                  value={campos.sector}
-                  onSelect={(sectorSeleccionado) =>
-                    setCampos((prev) => ({ ...prev, sector: sectorSeleccionado }))
-                  }
-                  aria-invalid={Boolean(errores.sector)}
-                  aria-describedby={errores.sector ? 'auth-sector-error' : undefined}
-                />
-              </Campo>
-            </>
-          )}
-
           <button type="submit" className="auth-boton" disabled={enviando}>
-            {enviando ? 'Un momento…' : esLogin ? 'Iniciar sesión' : 'Crear cuenta'}
+            {enviando ? 'Un momento…' : 'Iniciar sesión'}
           </button>
 
           <p className="auth-cambio">
-            {esLogin ? '¿Aún no tienes cuenta? ' : '¿Ya tienes cuenta? '}
-            <button
-              type="button"
-              className="auth-enlace"
-              onClick={() => cambiarModo(esLogin ? 'registro' : 'login')}
-            >
-              {esLogin ? 'Crea una' : 'Inicia sesión'}
-            </button>
+            ¿Aún no tienes contrato?{' '}
+            <Link to="/solicitar" className="auth-enlace">
+              Solicita tu suministro
+            </Link>
           </p>
 
-          {import.meta.env.DEV && esLogin && (
+          {import.meta.env.DEV && (
             <div className="auth-demo">
               <p>Cuentas de prueba (solo en desarrollo)</p>
               <button

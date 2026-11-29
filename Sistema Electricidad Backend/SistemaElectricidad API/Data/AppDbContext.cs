@@ -12,6 +12,7 @@ public class AppDbContext : DbContext
     // Definición de las tablas (DbSets) que mapean las entidades con la base de datos
     public DbSet<Usuario> Usuarios => Set<Usuario>();
     public DbSet<Suministro> Suministros => Set<Suministro>();
+    public DbSet<SolicitudSuministro> SolicitudesSuministro => Set<SolicitudSuministro>();
     public DbSet<Sector> Sectores => Set<Sector>();
     public DbSet<Factura> Facturas => Set<Factura>();
     public DbSet<ConsumoMensual> Consumos => Set<ConsumoMensual>();
@@ -59,6 +60,36 @@ public class AppDbContext : DbContext
              .WithMany(s => s.Suministros)
              .HasForeignKey(x => x.SectorId)
              .OnDelete(DeleteBehavior.Restrict); // Evita borrar un sector si tiene contratos asociados
+        });
+
+        // Reglas para las Solicitudes públicas de nuevo suministro
+        modelBuilder.Entity<SolicitudSuministro>(e =>
+        {
+            e.Property(x => x.NombreCompleto).HasMaxLength(150).IsRequired();
+            e.Property(x => x.Email).HasMaxLength(150).IsRequired();
+            e.Property(x => x.PasswordHash).IsRequired();
+            e.Property(x => x.Direccion).HasMaxLength(250).IsRequired();
+
+            e.Property(x => x.SectorNombre).HasMaxLength(100).IsRequired();
+            e.Property(x => x.SectorMunicipio).HasMaxLength(100);
+            e.Property(x => x.SectorProvincia).HasMaxLength(100);
+            e.Property(x => x.SectorNombreCompleto).HasMaxLength(200).IsRequired();
+
+            e.Property(x => x.Estado).HasMaxLength(20).IsRequired();
+            e.Property(x => x.MotivoRechazo).HasMaxLength(500);
+
+            e.HasIndex(x => new { x.Estado, x.FechaSolicitud });
+            e.HasIndex(x => x.Email);
+
+            e.HasOne(x => x.ResueltoPor)
+             .WithMany()
+             .HasForeignKey(x => x.ResueltoPorId)
+             .OnDelete(DeleteBehavior.Restrict);
+
+            e.HasOne(x => x.Suministro)
+             .WithMany()
+             .HasForeignKey(x => x.SuministroId)
+             .OnDelete(DeleteBehavior.Restrict);
         });
 
         // Reglas de Facturas, montos decimales y relación con Suministros

@@ -21,7 +21,6 @@ public class AdminController : ControllerBase
         _context = context;
         _logger = logger;
     }
-
     // GET: api/admin/resumen
     [HttpGet("resumen")]
     public async Task<ActionResult<ResumenAdminDto>> ObtenerResumen()
@@ -36,9 +35,121 @@ public class AdminController : ControllerBase
                 .Where(f => f.Estado != "Pagada")
                 .SumAsync(f => (decimal?)f.Monto) ?? 0m,
             ReportesAbiertos: await _context.Reportes.CountAsync(r => !estadosCerrados.Contains(r.Estado)),
-            AvisosActivos: await _context.Avisos.CountAsync(a => a.Activo));
+            AvisosActivos: await _context.Avisos.CountAsync(a => a.Activo),
+            SolicitudesPendientes: await _context.SolicitudesSuministro.CountAsync(s => s.Estado == "Pendiente"));
 
         return Ok(resumen);
+    }
+
+    // GET: api/admin/usuarios/5 (Expediente completo del usuario)
+    [Authorize(Policy = "SoloAdmin")]
+    [HttpGet("usuarios/{id:int}")]
+    public async Task<ActionResult<UsuarioExpedienteDto>> ObtenerDetalleUsuario(int id)
+    {
+        var usuario = await _context.Usuarios
+            .AsNoTracking()
+            .Include(u => u.Suministros)
+                .ThenInclude(s => s.Sector)
+            .Include(u => u.Suministros)
+                .ThenInclude(s => s.Facturas)
+            .Include(u => u.Suministros)
+                .ThenInclude(s => s.Consumos)
+            .FirstOrDefaultAsync(u => u.Id == id);
+
+        if (usuario is null)
+            return NotFound(new { mensaje = "El usuario no existe." });
+
+        var suministrosIds = usuario.Suministros.Select(s => s.Id).ToList();
+
+        var reportes = await _context.Reportes
+            .AsNoTracking()
+            .Include(r => r.Suministro)
+                .ThenInclude(s => s!.Sector)
+            .Where(r => suministrosIds.Contains(r.SuministroId))
+            .OrderByDescending(r => r.FechaCreacion)
+            .Select(r => new ReporteExpedienteDto(
+                r.Id,
+                r.Suministro != null ? r.Suministro.NumeroContrato : "",
+                r.Suministro != null && r.Suministro.Sector != null ? r.Suministro.Sector.NombreCompleto : "Sin sector",
+                r.Tipo,
+                r.Descripcion,
+                r.Estado,
+                r.FechaCreacion,
+                r.NotaSeguimiento,
+                r.ImagenUrl))
+            .ToListAsync();
+
+        var facturasIds = usuario.Suministros
+            .SelectMany(s => s.Facturas)
+            .Select(f => f.Id)
+            .ToList();
+
+        var pagos = await _context.Pagos
+            .AsNoTracking()
+            .Include(p => p.Factura)
+            .Where(p => facturasIds.Contains(p.FacturaId))
+            .OrderByDescending(p => p.FechaPago)
+            .Select(p => new PagoExpedienteDto(
+                p.Id,
+                p.Referencia,
+                p.Factura != null ? p.Factura.NumeroFactura : "",
+                p.Monto,
+                p.Metodo,
+                p.Estado,
+                p.FechaPago,
+                p.EsSimulado))
+            .ToListAsync();
+
+        var suministrosDto = usuario.Suministros
+            .OrderByDescending(s => s.Id)
+            .Select(s =>
+            {
+                var ultimoConsumo = s.Consumos
+                    .OrderByDescending(c => c.Anio)
+                    .ThenByDescending(c => c.Mes)
+                    .FirstOrDefault();
+
+                return new SuministroExpedienteDto(
+                    s.Id,
+                    s.NumeroContrato,
+                    s.Direccion,
+                    s.Sector?.NombreCompleto ?? "Sin sector",
+                    s.Facturas.Count,
+                    s.Consumos.Count,
+                    ultimoConsumo is null ? null : $"{ultimoConsumo.KilovatiosHora:N2} kWh ({ultimoConsumo.Mes:D2}/{ultimoConsumo.Anio})");
+            })
+            .ToList();
+
+        var facturasDto = usuario.Suministros
+            .SelectMany(s => s.Facturas.Select(f => new FacturaExpedienteDto(
+                f.Id,
+                f.NumeroFactura,
+                s.NumeroContrato,
+                f.Monto,
+                f.FechaEmision,
+                f.FechaVencimiento,
+                f.Estado)))
+            .OrderByDescending(f => f.FechaEmision)
+            .ToList();
+
+        var estadosCerrados = new[] { "Resuelto", "Cerrado" };
+        var montoPorCobrar = facturasDto.Where(f => f.Estado != "Pagada").Sum(f => f.Monto);
+        var totalPagado = pagos.Where(p => p.Estado == "Aprobado").Sum(p => p.Monto);
+
+        return Ok(new UsuarioExpedienteDto(
+            usuario.Id,
+            usuario.NombreCompleto,
+            usuario.Email,
+            usuario.Rol,
+            usuario.FechaCreacion,
+            facturasDto.Count(f => f.Estado != "Pagada"),
+            montoPorCobrar,
+            totalPagado,
+            reportes.Count(r => !estadosCerrados.Contains(r.Estado)),
+            suministrosDto,
+            facturasDto,
+            pagos,
+            reportes));
     }
 
     // GET: api/admin/usuarios
@@ -160,13 +271,69 @@ public class AdminController : ControllerBase
 
 public record CambiarRolDto(string Rol);
 
+
 public record ResumenAdminDto(
     int TotalClientes,
     int TotalSuministros,
     int FacturasPendientes,
     decimal MontoPorCobrar,
     int ReportesAbiertos,
-    int AvisosActivos);
+    int AvisosActivos,
+    int SolicitudesPendientes);
+
+public record UsuarioExpedienteDto(
+    int Id,
+    string NombreCompleto,
+    string Email,
+    string Rol,
+    DateTime FechaCreacion,
+    int FacturasPendientes,
+    decimal MontoPorCobrar,
+    decimal TotalPagado,
+    int ReportesAbiertos,
+    List<SuministroExpedienteDto> Suministros,
+    List<FacturaExpedienteDto> Facturas,
+    List<PagoExpedienteDto> Pagos,
+    List<ReporteExpedienteDto> Reportes);
+
+public record SuministroExpedienteDto(
+    int Id,
+    string NumeroContrato,
+    string Direccion,
+    string Sector,
+    int CantidadFacturas,
+    int CantidadConsumos,
+    string? UltimoConsumo);
+
+public record FacturaExpedienteDto(
+    int Id,
+    string NumeroFactura,
+    string NumeroContrato,
+    decimal Monto,
+    DateTime FechaEmision,
+    DateTime FechaVencimiento,
+    string Estado);
+
+public record PagoExpedienteDto(
+    int Id,
+    string Referencia,
+    string NumeroFactura,
+    decimal Monto,
+    string Metodo,
+    string Estado,
+    DateTime FechaPago,
+    bool EsSimulado);
+
+public record ReporteExpedienteDto(
+    int Id,
+    string NumeroContrato,
+    string Sector,
+    string Tipo,
+    string Descripcion,
+    string Estado,
+    DateTime FechaCreacion,
+    string? NotaSeguimiento,
+    string? ImagenUrl);
 
 public record UsuarioAdminDto(
     int Id,

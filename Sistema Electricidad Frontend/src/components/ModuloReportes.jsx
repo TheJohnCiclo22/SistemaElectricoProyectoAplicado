@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import {
   getReportesBySuministro,
   crearReporte,
@@ -7,6 +7,7 @@ import {
 import { claseEstado, etiqueta } from '../utils/formato';
 
 const MINIMO_CARACTERES = 10;
+const API_ORIGIN = import.meta.env.VITE_API_ORIGIN ?? 'https://localhost:7044';
 
 export default function ModuloReportes({ suministroId }) {
   const [reportes, setReportes] = useState([]);
@@ -17,14 +18,20 @@ export default function ModuloReportes({ suministroId }) {
   const [exito, setExito] = useState('');
   const [imagen, setImagen] = useState(null);
   const [previewUrl, setPreviewUrl] = useState('');
+  const fileInputRef = useRef(null);
 
   const handleImagenChange = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
+
     if (file.size > 5 * 1024 * 1024) {
       setError('La imagen debe pesar menos de 5 MB.');
+      e.target.value = '';
       return;
     }
+
+    setError('');
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
     setImagen(file);
     setPreviewUrl(URL.createObjectURL(file));
   };
@@ -33,24 +40,8 @@ export default function ModuloReportes({ suministroId }) {
     if (previewUrl) URL.revokeObjectURL(previewUrl);
     setImagen(null);
     setPreviewUrl('');
+    if (fileInputRef.current) fileInputRef.current.value = '';
   };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    const formData = new FormData();
-    formData.append('suministroId', suministroId);
-    formData.append('tipo', tipo);
-    formData.append('descripcion', descripcion);
-    if (imagen) formData.append('imagen', imagen);
-
-    // Si usas fetch: no pongas cabecera Content-Type manualmente
-    // Si usas axios: api.post('/reportes', formData)
-    await crearReporte(formData);
-    limpiarImagen();
-  };
-
-
-
 
   const cargarReportes = () => {
     if (!suministroId) return;
@@ -64,7 +55,36 @@ export default function ModuloReportes({ suministroId }) {
     cargarReportes();
   }, [suministroId]);
 
-  
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError('');
+    setExito('');
+
+    if (descripcion.trim().length < MINIMO_CARACTERES) {
+      setError(`La descripción debe tener al menos ${MINIMO_CARACTERES} caracteres.`);
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append('suministroId', suministroId);
+    formData.append('tipo', tipo);
+    formData.append('descripcion', descripcion.trim());
+    if (imagen) formData.append('imagen', imagen);
+
+    setEnviando(true);
+    try {
+      await crearReporte(formData);
+      setDescripcion('');
+      limpiarImagen();
+      setExito('Reporte enviado correctamente.');
+      cargarReportes();
+    } catch (err) {
+      setError(mensajeDeError(err, 'No se pudo enviar el reporte.'));
+    } finally {
+      setEnviando(false);
+    }
+  };
+
   return (
     <div className="reports-section">
       <form className="panel report-form" onSubmit={handleSubmit}>
@@ -123,6 +143,35 @@ export default function ModuloReportes({ suministroId }) {
           </span>
         </div>
 
+        <div className="form-field">
+          <label htmlFor="report-image">Evidencia fotográfica (opcional)</label>
+
+          <input
+            ref={fileInputRef}
+            id="report-image"
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            onChange={handleImagenChange}
+            className="form-control"
+          />
+          <span className="field-hint">
+            Formatos JPG, PNG o WEBP. Tamaño máximo: 5 MB.
+          </span>
+
+          {previewUrl && (
+            <div className="report-preview">
+              <img src={previewUrl} alt="Vista previa de la evidencia" />
+              <button
+                type="button"
+                className="atajo-secundario"
+                onClick={limpiarImagen}
+              >
+                Quitar imagen
+              </button>
+            </div>
+          )}
+        </div>
+
         <button
           type="submit"
           disabled={enviando || !descripcion.trim()}
@@ -149,8 +198,6 @@ export default function ModuloReportes({ suministroId }) {
           </p>
         ) : (
           <div className="report-list">
-
-          
             {reportes.map((rep) => (
               <article className="report-item" key={rep.id}>
                 <div className="report-item-header">
@@ -173,16 +220,18 @@ export default function ModuloReportes({ suministroId }) {
                 )}
 
                 {rep.imagenUrl && (
-              <a
-                href={`${import.meta.env.VITE_API_ORIGIN ?? 'http://localhost:5000'}${rep.imagenUrl}`}
-                target="_blank"
-                rel="noreferrer"
-                className="report-image-link"
-              >
-                <img src={`${import.meta.env.VITE_API_ORIGIN ?? 'http://localhost:5000'}${rep.imagenUrl}`} alt="Evidencia adjunta" />
-              </a>
-            )}
-
+                  <a
+                    href={`${API_ORIGIN}${rep.imagenUrl}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="report-image-link"
+                  >
+                    <img
+                      src={`${API_ORIGIN}${rep.imagenUrl}`}
+                      alt="Evidencia adjunta"
+                    />
+                  </a>
+                )}
               </article>
             ))}
           </div>

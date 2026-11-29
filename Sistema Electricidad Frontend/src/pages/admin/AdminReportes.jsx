@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { cambiarEstadoReporte, getReportesAdmin, mensajeDeError } from '../../services/api';
 import { ESTADOS_REPORTE, claseEstado, etiqueta, fechaUtc } from '../../utils/formato';
 
+const API_ORIGIN = import.meta.env.VITE_API_ORIGIN ?? 'https://localhost:7044';
+
 function TarjetaReporte({ reporte, alActualizar }) {
   const [estado, setEstado] = useState('');
   const [nota, setNota] = useState('');
@@ -39,6 +41,23 @@ function TarjetaReporte({ reporte, alActualizar }) {
       </div>
 
       <p className="report-description">{reporte.descripcion}</p>
+
+      {reporte.imagenUrl && (
+        <div className="admin-reporte-evidencia">
+          <a
+            href={`${API_ORIGIN}${reporte.imagenUrl}`}
+            target="_blank"
+            rel="noreferrer"
+            className="report-image-link"
+            title="Abrir imagen en tamaño completo"
+          >
+            <img
+              src={`${API_ORIGIN}${reporte.imagenUrl}`}
+              alt={`Evidencia del reporte ${reporte.id}`}
+            />
+          </a>
+        </div>
+      )}
 
       {reporte.notaSeguimiento && (
         <div className="follow-up-note">
@@ -100,9 +119,12 @@ export default function AdminReportes() {
 
   return (
     <>
-      <header className="page-header">
-        <h1>Reportes</h1>
-        <p>Revisa las incidencias de los clientes y actualiza su estado. El cliente verá cada cambio.</p>
+      <header className="admin-header">
+        <div>
+          <span className="admin-eyebrow">Soporte técnico · Lumora</span>
+          <h1>Reportes e incidencias</h1>
+          <p>Revisa las incidencias de los clientes y actualiza su estado. El cliente verá cada cambio.</p>
+        </div>
       </header>
 
       {error && <p className="admin-error">{error}</p>}

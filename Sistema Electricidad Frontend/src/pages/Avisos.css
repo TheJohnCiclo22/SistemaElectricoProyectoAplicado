@@ -391,3 +391,58 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Estados de rechazo y pestañas de expediente */
+.admin-badge-rechazada {
+  background: #fde8e6 !important;
+  color: #b42318 !important;
+}
+
+.admin-nota-rechazo {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-left: 3px solid #b42318;
+  border-radius: 8px;
+  background: #fff5f4;
+  color: #7a1c15;
+  font-size: 13px;
+}
+
+.admin-nota-rechazo strong {
+  display: block;
+  margin-bottom: 4px;
+}
+
+.admin-nota-rechazo p {
+  margin: 0 0 4px;
+}
+
+.admin-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.admin-tab {
+  padding: 9px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 9px;
+  background: #fff;
+  color: var(--color-muted);
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.admin-tab:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.admin-tab.is-active {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: #fff;
+}

@@ -2,17 +2,16 @@ import { useEffect, useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import {
   getClientesAdmin,
-  getSectores,
   simularSuministro,
   crearSuministroAdmin,
   mensajeDeError,
 } from '../../services/api';
+import SectorAutocomplete from '../../components/SectorAutocomplete';
 import '../../styles/NuevoSuministro.css';
 
 const OPCIONES_MESES = [3, 6, 12, 24];
 const MES_CORTO = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 
-// La semilla viaja al servidor: la misma semilla y los mismos parámetros dan siempre los mismos datos
 const nuevaSemilla = () => Math.floor(Math.random() * 2147483646) + 1;
 
 const dinero = (n) =>
@@ -24,12 +23,11 @@ const fechaCorta = (iso) =>
 export default function NuevoSuministro({ onCreado, onCerrar }) {
   const { esAdmin } = useAuth();
   const [clientes, setClientes] = useState([]);
-  const [sectores, setSectores] = useState([]);
-  const [cargandoListas, setCargandoListas] = useState(true);
+  const [cargandoClientes, setCargandoClientes] = useState(true);
 
   const [usuarioId, setUsuarioId] = useState('');
   const [direccion, setDireccion] = useState('');
-  const [sector, setSector] = useState('');
+  const [sector, setSector] = useState(null);
 
   const [simular, setSimular] = useState(esAdmin);
   const [meses, setMeses] = useState(12);
@@ -46,25 +44,18 @@ export default function NuevoSuministro({ onCreado, onCerrar }) {
   useEffect(() => {
     let activo = true;
 
-    Promise.all([getClientesAdmin(), getSectores()])
-      .then(([usuarios, listaSectores]) => {
+    getClientesAdmin()
+      .then((usuarios) => {
         if (!activo) return;
-
         const soloClientes = Array.isArray(usuarios) ? usuarios : [];
-        const nombresSector = (Array.isArray(listaSectores) ? listaSectores : []).map((s) =>
-          typeof s === 'string' ? s : s.nombre
-        );
-
         setClientes(soloClientes);
-        setSectores(nombresSector);
         if (soloClientes.length > 0) setUsuarioId(String(soloClientes[0].id));
-        if (nombresSector.length > 0) setSector(nombresSector[0]);
       })
       .catch((err) => {
-        if (activo) setError(mensajeDeError(err, 'No se pudieron cargar los clientes y sectores.'));
+        if (activo) setError(mensajeDeError(err, 'No se pudieron cargar los clientes.'));
       })
       .finally(() => {
-        if (activo) setCargandoListas(false);
+        if (activo) setCargandoClientes(false);
       });
 
     return () => {
@@ -72,7 +63,6 @@ export default function NuevoSuministro({ onCreado, onCerrar }) {
     };
   }, []);
 
-  // Si cambia cualquier parámetro, la vista previa deja de corresponder a lo que se guardaría
   const cambiar = (setter) => (valor) => {
     setter(valor);
     setPreview(null);
@@ -127,7 +117,9 @@ export default function NuevoSuministro({ onCreado, onCerrar }) {
     if (textoDireccion.length < 5 || textoDireccion.length > 250) {
       return setError('Escribe la dirección del servicio (entre 5 y 250 caracteres).');
     }
-    if (!sector) return setError('Selecciona un sector.');
+    if (!sector?.nombreCompleto) {
+      return setError('Busca el sector y selecciona una ubicación de la lista.');
+    }
 
     if (esAdmin && simular) {
       const problema = validarSimulacion();
@@ -145,6 +137,7 @@ export default function NuevoSuministro({ onCreado, onCerrar }) {
 
       setExito(`Se creó el contrato ${creado.numeroContrato} para ${creado.nombreCliente}.`);
       setDireccion('');
+      setSector(null);
       setPreview(null);
       setSemilla(nuevaSemilla());
       onCreado?.(creado);
@@ -162,7 +155,8 @@ export default function NuevoSuministro({ onCreado, onCerrar }) {
     <section className="nuevo-sum" aria-label="Nuevo suministro">
       <header className="nuevo-sum__cabecera">
         <div>
-          <h2>Nuevo suministro</h2>
+          <span className="admin-eyebrow">Alta de contrato</span>
+          <h2>Nuevo suministro eléctrico</h2>
           <p>El número de contrato se asigna automáticamente al guardar.</p>
         </div>
         <button type="button" className="nuevo-sum__cerrar" onClick={onCerrar} aria-label="Cerrar formulario">
@@ -181,14 +175,15 @@ export default function NuevoSuministro({ onCreado, onCerrar }) {
         </div>
       )}
 
-      <form onSubmit={guardar} className="nuevo-sum__form">
+      <form onSubmit={guardar} className="nuevo-sum__form" noValidate>
         <div className="nuevo-sum__grid">
-          <label className="nuevo-sum__campo nuevo-sum__campo--ancho">
-            <span>Cliente</span>
+          <div className="nuevo-sum__campo">
+            <label htmlFor="nuevo-sum-cliente">Cliente titular</label>
             <select
+              id="nuevo-sum-cliente"
               value={usuarioId}
               onChange={(e) => setUsuarioId(e.target.value)}
-              disabled={cargandoListas || clientes.length === 0}
+              disabled={cargandoClientes || clientes.length === 0}
               required
             >
               {clientes.length === 0 && <option value="">Sin clientes disponibles</option>}
@@ -198,59 +193,59 @@ export default function NuevoSuministro({ onCreado, onCerrar }) {
                 </option>
               ))}
             </select>
-          </label>
+          </div>
 
-          <label className="nuevo-sum__campo nuevo-sum__campo--ancho">
-            <span>Dirección del servicio</span>
+          <div className="nuevo-sum__campo">
+            <label htmlFor="nuevo-sum-direccion">Dirección del servicio</label>
             <input
+              id="nuevo-sum-direccion"
               type="text"
               value={direccion}
               onChange={(e) => setDireccion(e.target.value)}
               maxLength={250}
-              placeholder="Calle, número y referencia"
+              placeholder="Calle, número y referencia del medidor"
               required
             />
-          </label>
+          </div>
 
-          <label className="nuevo-sum__campo">
-            <span>Sector</span>
-            <select value={sector} onChange={(e) => setSector(e.target.value)} disabled={cargandoListas} required>
-              {sectores.map((s) => (
-                <option key={s} value={s}>
-                  {s}
-                </option>
-              ))}
-            </select>
-          </label>
+          <div className="nuevo-sum__campo nuevo-sum__campo--ancho">
+            <label htmlFor="nuevo-sum-sector">Sector o barrio</label>
+            <SectorAutocomplete
+              id="nuevo-sum-sector"
+              value={sector}
+              onSelect={(sectorSeleccionado) => setSector(sectorSeleccionado)}
+            />
+          </div>
         </div>
 
         {esAdmin && (
-        <label className="nuevo-sum__check">
-          <input type="checkbox" checked={simular} onChange={(e) => cambiar(setSimular)(e.target.checked)} />
-          <span>
-            Simular consumo y facturas
-            <small>Genera historial de prueba para que el cliente tenga datos desde el primer día.</small>
-          </span>
-        </label>
+          <label className="nuevo-sum__check">
+            <input type="checkbox" checked={simular} onChange={(e) => cambiar(setSimular)(e.target.checked)} />
+            <span>
+              Simular consumo y facturas iniciales
+              <small>Genera historial de prueba para que el cliente tenga datos desde el primer día.</small>
+            </span>
+          </label>
         )}
 
         {esAdmin && simular && (
           <div className="nuevo-sum__simulacion">
             <div className="nuevo-sum__grid">
-              <label className="nuevo-sum__campo">
-                <span>Meses de consumo</span>
-                <select value={meses} onChange={(e) => cambiar(setMeses)(Number(e.target.value))}>
+              <div className="nuevo-sum__campo">
+                <label htmlFor="nuevo-sum-meses">Meses de consumo</label>
+                <select id="nuevo-sum-meses" value={meses} onChange={(e) => cambiar(setMeses)(Number(e.target.value))}>
                   {OPCIONES_MESES.map((m) => (
                     <option key={m} value={m}>
                       {m} meses
                     </option>
                   ))}
                 </select>
-              </label>
+              </div>
 
-              <label className="nuevo-sum__campo">
-                <span>Consumo promedio (kWh)</span>
+              <div className="nuevo-sum__campo">
+                <label htmlFor="nuevo-sum-promedio">Consumo promedio (kWh)</label>
                 <input
+                  id="nuevo-sum-promedio"
                   type="number"
                   min="30"
                   max="2000"
@@ -259,7 +254,7 @@ export default function NuevoSuministro({ onCreado, onCerrar }) {
                   onChange={(e) => cambiar(setConsumoPromedio)(e.target.value)}
                   required
                 />
-              </label>
+              </div>
             </div>
 
             <label className="nuevo-sum__check">
@@ -275,11 +270,21 @@ export default function NuevoSuministro({ onCreado, onCerrar }) {
             </label>
 
             <div className="nuevo-sum__acciones-vista">
-              <button type="button" className="nuevo-sum__boton-sec" onClick={() => generarVista(false)} disabled={cargandoVista}>
+              <button
+                type="button"
+                className="nuevo-sum__boton-sec"
+                onClick={() => generarVista(false)}
+                disabled={cargandoVista}
+              >
                 {cargandoVista ? 'Generando...' : preview ? 'Actualizar vista previa' : 'Ver vista previa'}
               </button>
               {preview && (
-                <button type="button" className="nuevo-sum__boton-sec" onClick={() => generarVista(true)} disabled={cargandoVista}>
+                <button
+                  type="button"
+                  className="nuevo-sum__boton-sec"
+                  onClick={() => generarVista(true)}
+                  disabled={cargandoVista}
+                >
                   Probar otra variación
                 </button>
               )}
@@ -367,7 +372,11 @@ export default function NuevoSuministro({ onCreado, onCerrar }) {
           <button type="button" className="nuevo-sum__boton-sec" onClick={onCerrar}>
             Cancelar
           </button>
-          <button type="submit" className="nuevo-sum__boton" disabled={guardando || cargandoListas || clientes.length === 0}>
+          <button
+            type="submit"
+            className="nuevo-sum__boton"
+            disabled={guardando || cargandoClientes || clientes.length === 0}
+          >
             {guardando ? 'Guardando...' : 'Crear suministro'}
           </button>
         </div>

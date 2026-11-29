@@ -1,27 +1,31 @@
 import { useState, useEffect } from 'react';
-import { getSuministrosAdmin, registrarConsumoYFactura, mensajeDeError } from "../../services/api";
+import { getSuministrosAdmin, registrarConsumoYFactura, mensajeDeError } from '../../services/api';
+import { moneda } from '../../utils/formato';
+
+const TARIFA_KWH = 7.5;
 
 export default function AdminSimulacion() {
   const [suministros, setSuministros] = useState([]);
+  const [cargandoLista, setCargandoLista] = useState(true);
   const [suministroId, setSuministroId] = useState('');
   const [anio, setAnio] = useState(new Date().getFullYear());
   const [mes, setMes] = useState(new Date().getMonth() + 1);
   const [kwh, setKwh] = useState('');
-  
+
   const [loading, setLoading] = useState(false);
   const [mensaje, setMensaje] = useState({ texto: '', tipo: '' });
 
   useEffect(() => {
     getSuministrosAdmin()
       .then((datos) => {
-        setSuministros(datos);
-        if (datos.length > 0) {
-          setSuministroId(datos[0].id);
-        }
+        const lista = Array.isArray(datos) ? datos : [];
+        setSuministros(lista);
+        if (lista.length > 0) setSuministroId(String(lista[0].id));
       })
       .catch((err) => {
         setMensaje({ texto: mensajeDeError(err, 'No se pudieron cargar los contratos.'), tipo: 'error' });
-      });
+      })
+      .finally(() => setCargandoLista(false));
   }, []);
 
   const handleSubmit = async (e) => {
@@ -34,10 +38,10 @@ export default function AdminSimulacion() {
         suministroId: Number(suministroId),
         anio: Number(anio),
         mes: Number(mes),
-        kilovatiosHora: Number(kwh)
+        kilovatiosHora: Number(kwh),
       });
 
-      setMensaje({ texto: '¡Consumo simulado y factura emitida exitosamente!', tipo: 'exito' });
+      setMensaje({ texto: 'Consumo registrado y factura emitida exitosamente.', tipo: 'exito' });
       setKwh('');
     } catch (err) {
       setMensaje({ texto: mensajeDeError(err, 'Error al registrar el consumo.'), tipo: 'error' });
@@ -46,107 +50,114 @@ export default function AdminSimulacion() {
     }
   };
 
+  const kwhNumerico = Number(kwh);
+  const costoEstimado = Number.isFinite(kwhNumerico) && kwhNumerico > 0 ? kwhNumerico * TARIFA_KWH : 0;
+
   return (
-    <div className="admin-container" style={{ maxWidth: '700px', margin: '0 auto', padding: '20px' }}>
-      <section className="panel">
-        <div className="panel-heading" style={{ marginBottom: '20px' }}>
-          <div>
-            <p className="section-eyebrow">Panel de Control</p>
-            <h2>Simular Consumo Mensual y Emitir Factura</h2>
-          </div>
+    <>
+      <header className="admin-header">
+        <div>
+          <span className="admin-eyebrow">Facturación manual · Lumora</span>
+          <h1>Simular consumo y emitir factura</h1>
+          <p>Registra una lectura mensual puntual en un contrato y genera su comprobante de pago.</p>
         </div>
+      </header>
 
-        {mensaje.texto && (
-          <div style={{
-            padding: '12px',
-            borderRadius: '6px',
-            marginBottom: '16px',
-            backgroundColor: mensaje.tipo === 'error' ? '#fee2e2' : '#dcfce7',
-            color: mensaje.tipo === 'error' ? '#991b1b' : '#166534',
-            fontSize: '0.9rem'
-          }}>
-            {mensaje.texto}
+      <div className="admin-simulacion-wrap">
+        <section className="panel">
+          <div className="panel-heading">
+            <div>
+              <p className="section-eyebrow">Lectura de medidor</p>
+              <h2>Datos del período a facturar</h2>
+            </div>
           </div>
-        )}
 
-        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-          <div>
-            <label style={{ display: 'block', fontWeight: '500', marginBottom: '6px', fontSize: '0.9rem' }}>
-              Seleccionar Contrato y Suministro:
-            </label>
-            <select 
-              value={suministroId} 
-              onChange={(e) => setSuministroId(e.target.value)} 
-              required
-              className="app-select"
-              style={{ width: '100%', padding: '10px', borderRadius: '6px', border: '1px solid #cbd5e1' }}
+          {mensaje.texto && (
+            <p className={mensaje.tipo === 'error' ? 'admin-error' : 'admin-ok'} role="status">
+              {mensaje.texto}
+            </p>
+          )}
+
+          <form onSubmit={handleSubmit}>
+            <div className="form-field">
+              <label htmlFor="sim-suministro">Contrato y suministro</label>
+              <select
+                id="sim-suministro"
+                value={suministroId}
+                onChange={(e) => setSuministroId(e.target.value)}
+                disabled={cargandoLista || suministros.length === 0}
+                required
+                className="form-control"
+              >
+                {suministros.length === 0 && <option value="">No hay suministros registrados</option>}
+                {suministros.map((sum) => (
+                  <option key={sum.id} value={sum.id}>
+                    {sum.numeroContrato} — {sum.nombreCliente} ({sum.sector})
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="form-grid">
+              <div className="form-field">
+                <label htmlFor="sim-anio">Año</label>
+                <input
+                  id="sim-anio"
+                  type="number"
+                  min="2020"
+                  max="2100"
+                  value={anio}
+                  onChange={(e) => setAnio(e.target.value)}
+                  required
+                  className="form-control"
+                />
+              </div>
+
+              <div className="form-field">
+                <label htmlFor="sim-mes">Mes (1 - 12)</label>
+                <input
+                  id="sim-mes"
+                  type="number"
+                  min="1"
+                  max="12"
+                  value={mes}
+                  onChange={(e) => setMes(e.target.value)}
+                  required
+                  className="form-control"
+                />
+              </div>
+            </div>
+
+            <div className="form-field">
+              <label htmlFor="sim-kwh">Consumo en kilovatios hora (kWh)</label>
+              <input
+                id="sim-kwh"
+                type="number"
+                min="0"
+                max="5000"
+                step="0.01"
+                value={kwh}
+                onChange={(e) => setKwh(e.target.value)}
+                placeholder="Ej. 250.50"
+                required
+                className="form-control"
+              />
+              <span className="field-hint">
+                Tarifa de referencia: {moneda(TARIFA_KWH)} / kWh
+                {costoEstimado > 0 && ` · Monto estimado de la factura: ${moneda(costoEstimado)}`}
+              </span>
+            </div>
+
+            <button
+              type="submit"
+              disabled={loading || cargandoLista || suministros.length === 0}
+              className="primary-button"
             >
-              {suministros.map((sum) => (
-                <option key={sum.id} value={sum.id}>
-                  {sum.numeroContrato} - {sum.nombreCliente} ({sum.sector})
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-            <div>
-              <label style={{ display: 'block', fontWeight: '500', marginBottom: '6px', fontSize: '0.9rem' }}>Año:</label>
-              <input 
-                type="number" 
-                value={anio} 
-                onChange={(e) => setAnio(e.target.value)} 
-                required 
-                style={{ width: '100%', padding: '10px', borderRadius: '6px', border: '1px solid #cbd5e1' }}
-              />
-            </div>
-            <div>
-              <label style={{ display: 'block', fontWeight: '500', marginBottom: '6px', fontSize: '0.9rem' }}>Mes (1-12):</label>
-              <input 
-                type="number" 
-                min="1" 
-                max="12" 
-                value={mes} 
-                onChange={(e) => setMes(e.target.value)} 
-                required 
-                style={{ width: '100%', padding: '10px', borderRadius: '6px', border: '1px solid #cbd5e1' }}
-              />
-            </div>
-          </div>
-
-          <div>
-            <label style={{ display: 'block', fontWeight: '500', marginBottom: '6px', fontSize: '0.9rem' }}>
-              Consumo en Kilovatios (kWh):
-            </label>
-            <input 
-              type="number" 
-              step="0.01" 
-              value={kwh} 
-              onChange={(e) => setKwh(e.target.value)} 
-              placeholder="Ej: 250.50" 
-              required 
-              style={{ width: '100%', padding: '10px', borderRadius: '6px', border: '1px solid #cbd5e1' }}
-            />
-          </div>
-
-          <button 
-            type="submit" 
-            disabled={loading}
-            style={{
-              backgroundColor: '#0f172a',
-              color: '#ffffff',
-              padding: '12px',
-              border: 'none',
-              borderRadius: '6px',
-              cursor: 'pointer',
-              fontWeight: '600',
-              marginTop: '8px'
-            }}
-          >
-            {loading ? 'Generando consumo y factura...' : 'Registrar Consumo y Emitir Factura'}
-          </button>
-        </form>
-      </section>
-    </div>
+              {loading ? 'Generando consumo y factura…' : 'Registrar consumo y emitir factura'}
+            </button>
+          </form>
+        </section>
+      </div>
+    </>
   );
 }

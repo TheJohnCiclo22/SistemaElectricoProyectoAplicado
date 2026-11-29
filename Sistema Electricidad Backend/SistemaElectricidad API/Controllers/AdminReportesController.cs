@@ -94,6 +94,7 @@ public class AdminReportesController : ControllerBase
         r.FechaCreacion,
         r.FechaActualizacion,
         r.NotaSeguimiento,
+        r.ImagenUrl,
         Siguientes(r.Estado));
 }
 
@@ -111,4 +112,5 @@ public record ReporteAdminDto(
     DateTime FechaCreacion,
     DateTime? FechaActualizacion,
     string? NotaSeguimiento,
+    string? ImagenUrl,
     string[] Siguientes);

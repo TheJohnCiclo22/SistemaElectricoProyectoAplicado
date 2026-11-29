@@ -7,6 +7,8 @@ public static class Catalogos
 
     public static readonly string[] TiposAviso = { "Informativo", "Mantenimiento", "Interrupcion", "Facturacion" };
 
+    public static readonly string[] EstadosSolicitud = { "Pendiente", "Aprobada", "Rechazada" };
+
     public static readonly string[] TiposReporte =
         { "Averia", "SinServicio", "FluctuacionVoltaje", "MedidorDañado", "Otro" };
 

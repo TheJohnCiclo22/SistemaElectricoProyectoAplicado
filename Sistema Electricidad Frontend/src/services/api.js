@@ -60,9 +60,28 @@ export const registrar = async (datos) => {
 };
 
 export const getSectores = async () => {
-  const res = await api.get('/auth/sectores');
+  const res = await api.get('/sectores');
   return res.data;
 };
+
+// Solicitudes públicas de nuevo servicio
+export const enviarSolicitudSuministro = async (datos) =>
+  (await api.post('/solicitudes', datos)).data;
+
+// Administración: solicitudes de suministro
+export const getSolicitudesAdmin = async () =>
+  (await api.get('/admin/solicitudes')).data;
+
+export const aprobarSolicitudAdmin = async (id) =>
+  (await api.post(`/admin/solicitudes/${id}/aprobar`)).data;
+
+export const rechazarSolicitudAdmin = async (id, motivo) =>
+  (await api.post(`/admin/solicitudes/${id}/rechazar`, { motivo })).data;
+
+// Administración: expediente completo de usuario
+export const getUsuarioDetalleAdmin = async (id) =>
+  (await api.get(`/admin/usuarios/${id}`)).data;
+
 
 // Suministros y Consumos
 export const getSuministrosByUsuario = async (usuarioId) => {

@@ -1,23 +1,25 @@
 /* Panel de alta de suministros (Admin). Todas las clases llevan el prefijo nuevo-sum */
 .nuevo-sum {
-  --ns-borde: #cbd5e1;
-  --ns-suave: #f1f5f9;
-  --ns-texto: #0f172a;
-  --ns-apagado: #64748b;
-  --ns-acento: #0f172a;
-  --ns-ok-fondo: #dcfce7;
-  --ns-ok-texto: #166534;
-  --ns-error-fondo: #fee2e2;
-  --ns-error-texto: #991b1b;
-  --ns-aviso-fondo: #fef3c7;
-  --ns-aviso-texto: #92400e;
+  --ns-borde: var(--color-border, #e3e8f0);
+  --ns-suave: #f5f7fb;
+  --ns-texto: var(--color-text, #17243a);
+  --ns-apagado: var(--color-muted, #5f6b80);
+  --ns-acento: var(--color-primary, #2457c5);
+  --ns-acento-hover: var(--color-primary-dark, #19449f);
+  --ns-ok-fondo: #e1f7ec;
+  --ns-ok-texto: #177447;
+  --ns-error-fondo: #fde8e6;
+  --ns-error-texto: #b42318;
+  --ns-aviso-fondo: #fff3d8;
+  --ns-aviso-texto: #925b08;
 
   background: #fff;
   color: var(--ns-texto);
   border: 1px solid var(--ns-borde);
-  border-radius: 10px;
+  border-radius: 14px;
   padding: 24px;
   margin-bottom: 24px;
+  box-shadow: 0 3px 12px rgb(26 43 76 / 3%);
 }
 
 .nuevo-sum__cabecera {
