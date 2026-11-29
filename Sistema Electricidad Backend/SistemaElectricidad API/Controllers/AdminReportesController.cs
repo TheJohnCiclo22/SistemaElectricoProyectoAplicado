@@ -28,13 +28,17 @@ public class AdminReportesController : ControllerBase
         var query = _context.Reportes
             .AsNoTracking()
             .Include(r => r.Suministro)
-            .ThenInclude(s => s!.Usuario)
+                .ThenInclude(s => s.Sector)
+            .Include(r => r.Suministro)
+                .ThenInclude(s => s.Usuario)
             .AsQueryable();
 
         if (!string.IsNullOrWhiteSpace(estado))
             query = query.Where(r => r.Estado == estado);
 
-        var reportes = await query.OrderByDescending(r => r.FechaCreacion).ToListAsync();
+        var reportes = await query
+            .OrderByDescending(r => r.FechaCreacion)
+            .ToListAsync();
 
         return Ok(reportes.Select(Mapear));
     }
@@ -45,7 +49,9 @@ public class AdminReportesController : ControllerBase
     {
         var reporte = await _context.Reportes
             .Include(r => r.Suministro)
-            .ThenInclude(s => s!.Usuario)
+                .ThenInclude(s => s.Sector)
+            .Include(r => r.Suministro)
+                .ThenInclude(s => s.Usuario)
             .FirstOrDefaultAsync(r => r.Id == id);
 
         if (reporte is null)
@@ -80,7 +86,7 @@ public class AdminReportesController : ControllerBase
         r.Id,
         r.SuministroId,
         r.Suministro?.NumeroContrato ?? "",
-        r.Suministro?.Sector ?? "",
+        r.Suministro?.Sector?.NombreCompleto ?? "Sin sector",
         r.Suministro?.Usuario?.NombreCompleto ?? "Sin usuario",
         r.Tipo,
         r.Descripcion,

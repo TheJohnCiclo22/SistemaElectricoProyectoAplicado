@@ -1,0 +1,393 @@
+.avisos-page {
+  text-align: left;
+}
+
+.avisos-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+
+.avisos-header h1 {
+  margin: 0 0 6px;
+  font-size: 32px;
+  font-weight: 800;
+  color: #0d3b45;
+  line-height: 1.2;
+}
+
+.avisos-header p {
+  margin: 0;
+  color: #5a6f77;
+  font-size: 14px;
+}
+
+.avisos-report-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 10px 16px;
+  border: 1px solid #d5dfec;
+  border-radius: 9px;
+  background: #fff;
+  color: #2457c5;
+  font-size: 13px;
+  font-weight: 650;
+  text-decoration: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.avisos-report-link:hover {
+  background: #f1f5ff;
+  border-color: #2457c5;
+}
+
+/* KPIs superiores */
+.avisos-resumen {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.avisos-kpi {
+  background: #fff;
+  border: 1px solid #e3e8f0;
+  border-radius: 14px;
+  padding: 18px 20px;
+  box-shadow: 0 3px 12px rgb(26 43 76 / 3%);
+}
+
+.avisos-kpi-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 650;
+  color: #5f6b80;
+  margin-bottom: 6px;
+}
+
+.avisos-kpi strong {
+  display: block;
+  font-size: 28px;
+  font-weight: 800;
+  color: #17243a;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.avisos-kpi-detail {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+  color: #758198;
+}
+
+/* Layout de 2 columnas */
+.avisos-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.85fr) minmax(280px, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.avisos-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-bottom: 18px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid #e3e8f0;
+}
+
+.avisos-scope-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.avisos-tab {
+  padding: 8px 14px;
+  border: 1px solid #d9e1ec;
+  border-radius: 8px;
+  background: #f8fafc;
+  color: #475569;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.avisos-tab.is-active {
+  background: #0d3b45;
+  border-color: #0d3b45;
+  color: #fff;
+}
+
+.avisos-type-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.avisos-pill {
+  padding: 5px 11px;
+  border: 1px solid #e3e8f0;
+  border-radius: 999px;
+  background: #fff;
+  color: #5f6b80;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.avisos-pill:hover {
+  border-color: #b8c6dc;
+  color: #17243a;
+}
+
+.avisos-pill.is-active {
+  background: #eef4ff;
+  border-color: #9ebcf7;
+  color: #2457c5;
+}
+
+/* Tarjetas de aviso */
+.avisos-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.aviso-card {
+  --aviso-color: #2457c5;
+  padding: 18px 20px;
+  border: 1px solid #e3e8f0;
+  border-left: 4px solid var(--aviso-color);
+  border-radius: 10px;
+  background: #fff;
+}
+
+.aviso-card--interrupcion {
+  --aviso-color: #dc2626;
+  background: #fffafa;
+}
+
+.aviso-card--mantenimiento {
+  --aviso-color: #d97706;
+  background: #fffdf7;
+}
+
+.aviso-card--facturacion {
+  --aviso-color: #2457c5;
+}
+
+.aviso-card--informativo {
+  --aviso-color: #16a34a;
+}
+
+.aviso-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.aviso-card-badges {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.aviso-badge {
+  padding: 3px 9px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  background: #eef2f7;
+  color: #334155;
+}
+
+.aviso-badge--interrupcion {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.aviso-badge--mantenimiento {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.aviso-badge--facturacion {
+  background: #e0ecff;
+  color: #1e40af;
+}
+
+.aviso-badge--informativo {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.aviso-sector-tag {
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: #f1f5f9;
+  color: #475569;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.aviso-tu-zona {
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: #e6f4f1;
+  color: #0d3b45;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.aviso-fecha {
+  font-size: 12px;
+  color: #758198;
+}
+
+.aviso-card h3 {
+  margin: 0 0 6px;
+  font-size: 15.5px;
+  font-weight: 750;
+  color: #17243a;
+}
+
+.aviso-card p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: #475569;
+}
+
+.avisos-estado-vacio {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 28px 16px;
+  color: #5f6b80;
+}
+
+.avisos-estado-vacio strong {
+  display: block;
+  color: #17243a;
+  margin-bottom: 4px;
+}
+
+.avisos-estado-vacio p {
+  margin: 0;
+  font-size: 13px;
+}
+
+/* Sidebar */
+.avisos-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.avisos-side-card h2 {
+  margin: 0 0 6px;
+  font-size: 17px;
+}
+
+.avisos-side-dir {
+  margin: 0 0 14px;
+  font-size: 13px;
+  color: #5f6b80;
+}
+
+.avisos-side-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #f5f7fb;
+  font-size: 12.5px;
+  margin-bottom: 14px;
+}
+
+.avisos-side-meta span {
+  color: #5f6b80;
+}
+
+.avisos-side-nota {
+  margin: 0 0 14px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: #5f6b80;
+}
+
+.avisos-side-btn {
+  width: 100%;
+  text-decoration: none;
+}
+
+.avisos-guia-lista {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.avisos-guia-lista li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.avisos-guia-dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  margin-top: 5px;
+  border-radius: 50%;
+  background: #2457c5;
+}
+
+.avisos-guia-dot--interrupcion {
+  background: #dc2626;
+}
+
+.avisos-guia-dot--mantenimiento {
+  background: #d97706;
+}
+
+.avisos-guia-dot--informativo {
+  background: #16a34a;
+}
+
+.avisos-guia-lista strong {
+  display: block;
+  font-size: 13px;
+  color: #17243a;
+  margin-bottom: 2px;
+}
+
+.avisos-guia-lista p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #5f6b80;
+}
+
+@media (max-width: 900px) {
+  .avisos-resumen {
+    grid-template-columns: 1fr;
+  }
+
+  .avisos-layout {
+    grid-template-columns: 1fr;
+  }
+}

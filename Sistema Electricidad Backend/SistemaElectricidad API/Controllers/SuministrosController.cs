@@ -31,7 +31,7 @@ public class SuministrosController : ControllerBase
                 s.Id,
                 s.NumeroContrato,
                 s.Direccion,
-                s.Sector,
+                s.Sector.NombreCompleto,
                 s.Consumos
                     .OrderBy(c => c.Anio)
                     .ThenBy(c => c.Mes)
@@ -71,7 +71,7 @@ public class SuministrosController : ControllerBase
                 s.Id,
                 s.NumeroContrato,
                 s.Direccion,
-                s.Sector,
+                s.Sector.NombreCompleto,
                 s.Usuario != null ? s.Usuario.NombreCompleto : "Sin usuario"
             ))
             .ToListAsync();

@@ -1,3 +1,4 @@
+
 /* Navegación y estructura común. Ajusta estas variables a tu paleta. */
 :root {
   --lumora-tinta: #0d3b45;
@@ -5,6 +6,34 @@
   --lumora-acento:  #b7791f;;
   --lumora-apagado: #5a6f77;
   --lumora-error: #b42318;
+}
+
+html {
+  scrollbar-gutter: stable;
+}
+
+html,
+body,
+#root {
+  display: block !important;
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  text-align: left;
+}
+
+.app-nav,
+.app-footer {
+  width: 100%;
+}
+
+.app-contenido {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 32px 24px 56px;
+  box-sizing: border-box;
 }
 
 .app-nav { background: var(--lumora-tinta); color: #e8f1f0; }
@@ -169,4 +198,108 @@ select option:focus {
 
 .panel form button[type="submit"]:hover {
   background-color: #1e293b;
+}
+
+/* === Correcciones globales y variables compartidas en vistas de cliente === */
+:root {
+  --color-primary: #2457c5;
+  --color-primary-dark: #19449f;
+  --color-text: #17243a;
+  --color-muted: #5f6b80;
+  --color-border: #e3e8f0;
+  --color-background: #f5f7fb;
+  --color-accent: #f2ad39;
+  color-scheme: light;
+}
+
+body,
+#root {
+  text-align: left;
+  background-color: var(--color-background);
+  color: var(--color-text);
+}
+
+input,
+textarea,
+select {
+  color-scheme: light;
+  background-color: #ffffff;
+  color: #17243a;
+}
+
+.app-contenido,
+.panel,
+.supply-card,
+.factura-resumen-card,
+.factura-item {
+  text-align: left;
+}
+
+/* Botones de atajo en Panel (Home) */
+.atajos .primary-button {
+  width: auto;
+  min-width: 185px;
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #fff;
+}
+
+.atajos .primary-button:hover {
+  background: var(--color-primary-dark);
+}
+
+.atajo-secundario {
+  display: inline-flex;
+  align-items: center;
+  min-height: 42px;
+  padding: 10px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 9px;
+  background: #fff;
+  color: var(--lumora-tinta);
+  font-size: 13px;
+  font-weight: 650;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+
+.atajo-secundario:hover {
+  border-color: var(--color-primary);
+  background: #f1f5ff;
+}
+
+/* Disposición en 2 columnas para ModuloReportes (Formulario + Historial) */
+.reports-section {
+  display: grid !important;
+  grid-template-columns: minmax(340px, 430px) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.reports-section > .panel:first-child {
+  position: sticky;
+  top: 20px;
+}
+
+.reports-section .panel form {
+  max-width: none;
+  margin: 0;
+}
+
+.reports-section .panel form button[type="submit"] {
+  background-color: var(--color-primary);
+  font-size: 13.5px;
+}
+
+.reports-section .panel form button[type="submit"]:hover:not(:disabled) {
+  background-color: var(--color-primary-dark);
+}
+
+@media (max-width: 900px) {
+  .reports-section {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .reports-section > .panel:first-child {
+    position: static;
+  }
 }

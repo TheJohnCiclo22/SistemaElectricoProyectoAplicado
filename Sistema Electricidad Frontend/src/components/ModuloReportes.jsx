@@ -15,6 +15,42 @@ export default function ModuloReportes({ suministroId }) {
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState('');
   const [exito, setExito] = useState('');
+  const [imagen, setImagen] = useState(null);
+  const [previewUrl, setPreviewUrl] = useState('');
+
+  const handleImagenChange = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) {
+      setError('La imagen debe pesar menos de 5 MB.');
+      return;
+    }
+    setImagen(file);
+    setPreviewUrl(URL.createObjectURL(file));
+  };
+
+  const limpiarImagen = () => {
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    setImagen(null);
+    setPreviewUrl('');
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    const formData = new FormData();
+    formData.append('suministroId', suministroId);
+    formData.append('tipo', tipo);
+    formData.append('descripcion', descripcion);
+    if (imagen) formData.append('imagen', imagen);
+
+    // Si usas fetch: no pongas cabecera Content-Type manualmente
+    // Si usas axios: api.post('/reportes', formData)
+    await crearReporte(formData);
+    limpiarImagen();
+  };
+
+
+
 
   const cargarReportes = () => {
     if (!suministroId) return;
@@ -28,37 +64,7 @@ export default function ModuloReportes({ suministroId }) {
     cargarReportes();
   }, [suministroId]);
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-
-    setError('');
-    setExito('');
-
-    if (descripcion.trim().length < MINIMO_CARACTERES) {
-      setError(`Describe el problema con al menos ${MINIMO_CARACTERES} caracteres.`);
-      return;
-    }
-
-    setEnviando(true);
-
-    try {
-      // El estado y la fecha los asigna el servidor
-      await crearReporte({
-        suministroId,
-        tipo,
-        descripcion: descripcion.trim(),
-      });
-
-      setDescripcion('');
-      setExito('Reporte enviado. Ya aparece en tu lista de incidencias.');
-      cargarReportes();
-    } catch (err) {
-      setError(mensajeDeError(err, 'No se pudo enviar el reporte.'));
-    } finally {
-      setEnviando(false);
-    }
-  };
-
+  
   return (
     <div className="reports-section">
       <form className="panel report-form" onSubmit={handleSubmit}>
@@ -143,6 +149,8 @@ export default function ModuloReportes({ suministroId }) {
           </p>
         ) : (
           <div className="report-list">
+
+          
             {reportes.map((rep) => (
               <article className="report-item" key={rep.id}>
                 <div className="report-item-header">
@@ -163,6 +171,18 @@ export default function ModuloReportes({ suministroId }) {
                     <p>{rep.notaSeguimiento}</p>
                   </div>
                 )}
+
+                {rep.imagenUrl && (
+              <a
+                href={`${import.meta.env.VITE_API_ORIGIN ?? 'http://localhost:5000'}${rep.imagenUrl}`}
+                target="_blank"
+                rel="noreferrer"
+                className="report-image-link"
+              >
+                <img src={`${import.meta.env.VITE_API_ORIGIN ?? 'http://localhost:5000'}${rep.imagenUrl}`} alt="Evidencia adjunta" />
+              </a>
+            )}
+
               </article>
             ))}
           </div>

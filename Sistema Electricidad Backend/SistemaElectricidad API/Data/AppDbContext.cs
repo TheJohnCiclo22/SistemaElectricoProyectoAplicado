@@ -12,6 +12,7 @@ public class AppDbContext : DbContext
     // Definición de las tablas (DbSets) que mapean las entidades con la base de datos
     public DbSet<Usuario> Usuarios => Set<Usuario>();
     public DbSet<Suministro> Suministros => Set<Suministro>();
+    public DbSet<Sector> Sectores => Set<Sector>();
     public DbSet<Factura> Facturas => Set<Factura>();
     public DbSet<ConsumoMensual> Consumos => Set<ConsumoMensual>();
     public DbSet<Pago> Pagos => Set<Pago>();
@@ -23,7 +24,7 @@ public class AppDbContext : DbContext
     {
         base.OnModelCreating(modelBuilder);
 
-        //Reglas y restricciones para la tabla de Usuarios
+        // Reglas y restricciones para la tabla de Usuarios
         modelBuilder.Entity<Usuario>(e =>
         {
             e.Property(x => x.NombreCompleto).HasMaxLength(150).IsRequired();
@@ -33,20 +34,34 @@ public class AppDbContext : DbContext
             e.HasIndex(x => x.Email).IsUnique(); // El correo electrónico no se puede duplicar
         });
 
-        //Reglas de Suministros y su relación con Usuarios
+        // Reglas para los Sectores reales registrados desde el mapa
+        modelBuilder.Entity<Sector>(e =>
+        {
+            e.Property(x => x.Nombre).HasMaxLength(100).IsRequired();
+            e.Property(x => x.Municipio).HasMaxLength(100);
+            e.Property(x => x.Provincia).HasMaxLength(100);
+            e.Property(x => x.NombreCompleto).HasMaxLength(200).IsRequired();
+            e.HasIndex(x => x.NombreCompleto).IsUnique();
+        });
+
+        // Reglas de Suministros y su relación con Usuarios y Sectores
         modelBuilder.Entity<Suministro>(e =>
         {
             e.Property(x => x.NumeroContrato).HasMaxLength(30).IsRequired();
             e.Property(x => x.Direccion).HasMaxLength(250).IsRequired();
-            e.Property(x => x.Sector).HasMaxLength(80).IsRequired();
             e.HasIndex(x => x.NumeroContrato).IsUnique();
-            e.HasIndex(x => x.Sector);
+
             e.HasOne(x => x.Usuario)
              .WithMany(u => u.Suministros)
              .HasForeignKey(x => x.UsuarioId); // Relación: Un usuario tiene muchos suministros
+
+            e.HasOne(x => x.Sector)
+             .WithMany(s => s.Suministros)
+             .HasForeignKey(x => x.SectorId)
+             .OnDelete(DeleteBehavior.Restrict); // Evita borrar un sector si tiene contratos asociados
         });
 
-        //Reglas de Facturas, montos decimales y relación con Suministros
+        // Reglas de Facturas, montos decimales y relación con Suministros
         modelBuilder.Entity<Factura>(e =>
         {
             e.Property(x => x.NumeroFactura).HasMaxLength(30).IsRequired();
@@ -58,19 +73,19 @@ public class AppDbContext : DbContext
              .HasForeignKey(x => x.SuministroId); // Relación: Un suministro tiene muchas facturas
         });
 
-        //Reglas de Consumos y restricción para evitar duplicados mensuales por suministro
+        // Reglas de Consumos y restricción para evitar duplicados mensuales por suministro
         modelBuilder.Entity<ConsumoMensual>(e =>
         {
             e.Property(x => x.KilovatiosHora).HasPrecision(10, 2);
             e.Property(x => x.CostoEstimado).HasPrecision(18, 2);
-            //No puede haber dos registros del mismo mes y año para el mismo suministro
+            // No puede haber dos registros del mismo mes y año para el mismo suministro
             e.HasIndex(x => new { x.SuministroId, x.Anio, x.Mes }).IsUnique();
             e.HasOne(x => x.Suministro)
              .WithMany(s => s.Consumos)
              .HasForeignKey(x => x.SuministroId);
         });
 
-        //Reglas de Pagos y protección contra borrado en cascada
+        // Reglas de Pagos y protección contra borrado en cascada
         modelBuilder.Entity<Pago>(e =>
         {
             e.Property(x => x.Monto).HasPrecision(18, 2);
@@ -84,13 +99,14 @@ public class AppDbContext : DbContext
              .OnDelete(DeleteBehavior.Restrict); // Evita eliminar una factura si tiene pagos registrados
         });
 
-        //Reglas para los Reportes de averías o reclamos
+        // Reglas para los Reportes de averías o reclamos
         modelBuilder.Entity<Reporte>(e =>
         {
             e.Property(x => x.Tipo).HasMaxLength(40).IsRequired();
             e.Property(x => x.Descripcion).HasMaxLength(1000).IsRequired();
             e.Property(x => x.Estado).HasMaxLength(20).IsRequired();
             e.Property(x => x.NotaSeguimiento).HasMaxLength(1000);
+            e.Property(x => x.ImagenUrl).HasMaxLength(300);
             e.HasIndex(x => x.Estado);
             e.HasOne(x => x.Suministro)
              .WithMany()
@@ -98,13 +114,13 @@ public class AppDbContext : DbContext
              .OnDelete(DeleteBehavior.Restrict);
         });
 
-        //Reglas para los Avisos o comunicados públicos
+        // Reglas para los Avisos o comunicados públicos
         modelBuilder.Entity<Aviso>(e =>
         {
             e.Property(x => x.Titulo).HasMaxLength(150).IsRequired();
             e.Property(x => x.Mensaje).HasMaxLength(1000).IsRequired();
             e.Property(x => x.Tipo).HasMaxLength(30).IsRequired();
-            e.Property(x => x.SectorAfectado).HasMaxLength(80).IsRequired();
+            e.Property(x => x.SectorAfectado).HasMaxLength(200).IsRequired();
             e.HasIndex(x => new { x.Activo, x.FechaPublicacion }); // Optimiza la búsqueda de avisos activos
         });
     }

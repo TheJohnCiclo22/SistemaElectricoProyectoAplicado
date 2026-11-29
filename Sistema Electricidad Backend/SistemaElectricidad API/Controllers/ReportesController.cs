@@ -12,8 +12,13 @@ namespace SistemaElectricidad_API.Controllers;
 public class ReportesController : ControllerBase
 {
     private readonly AppDbContext _context;
+    private readonly IWebHostEnvironment _env;
 
-    public ReportesController(AppDbContext context) => _context = context;
+    public ReportesController(AppDbContext context, IWebHostEnvironment env)
+    {
+        _context = context;
+        _env = env;
+    }
 
     // GET: api/reportes/suministro/1
     [HttpGet("suministro/{suministroId:int}")]
@@ -34,6 +39,7 @@ public class ReportesController : ControllerBase
                 r.Estado,
                 r.FechaCreacion,
                 r.FechaActualizacion,
+                r.ImagenUrl,
                 r.NotaSeguimiento))
             .ToListAsync();
 
@@ -43,37 +49,51 @@ public class ReportesController : ControllerBase
     // POST: api/reportes
     // El estado y la fecha los decide el servidor; lo que envíe el navegador se ignora.
     [HttpPost]
-    public async Task<ActionResult<ReporteClienteDto>> CrearReporte([FromBody] CrearReporteDto dto)
+    [RequestSizeLimit(6 * 1024 * 1024)] // Límite 6 MB
+    public async Task<IActionResult> CrearReporte([FromForm] CrearReporteFormDto dto)
     {
-        if (!Catalogos.TiposReporte.Contains(dto.Tipo))
-            return BadRequest(new { mensaje = "Selecciona un tipo de incidencia válido." });
+        if (string.IsNullOrWhiteSpace(dto.Descripcion) || dto.Descripcion.Trim().Length < 10)
+            return BadRequest(new { mensaje = "La descripción debe tener al menos 10 caracteres." });
 
-        var descripcion = dto.Descripcion.Trim();
-        if (descripcion.Length < 10 || descripcion.Length > 1000)
-            return BadRequest(new { mensaje = "La descripción debe tener entre 10 y 1000 caracteres." });
+        string? imagenUrl = null;
 
-        if (!await PuedeAccederAsync(dto.SuministroId))
-            return Forbid();
+        if (dto.Imagen is { Length: > 0 })
+        {
+            var extensionesPermitidas = new[] { ".jpg", ".jpeg", ".png", ".webp" };
+            var extension = Path.GetExtension(dto.Imagen.FileName).ToLowerInvariant();
+
+            if (!extensionesPermitidas.Contains(extension))
+                return BadRequest(new { mensaje = "Formato no permitido. Usa JPG, PNG o WEBP." });
+
+            if (dto.Imagen.Length > 5 * 1024 * 1024)
+                return BadRequest(new { mensaje = "La imagen no puede superar los 5 MB." });
+
+            var carpetaDestino = Path.Combine(_env.WebRootPath ?? "wwwroot", "uploads", "reportes");
+            Directory.CreateDirectory(carpetaDestino);
+
+            var nombreArchivo = $"{Guid.NewGuid():N}{extension}";
+            var rutaCompleta = Path.Combine(carpetaDestino, nombreArchivo);
+
+            await using var stream = new FileStream(rutaCompleta, FileMode.Create);
+            await dto.Imagen.CopyToAsync(stream);
+
+            imagenUrl = $"/uploads/reportes/{nombreArchivo}";
+        }
 
         var reporte = new Reporte
         {
             SuministroId = dto.SuministroId,
-            Tipo = dto.Tipo,
-            Descripcion = descripcion
+            Tipo = dto.Tipo.Trim(),
+            Descripcion = dto.Descripcion.Trim(),
+            ImagenUrl = imagenUrl,
+            Estado = "En revisión",
+            FechaCreacion = DateTime.UtcNow
         };
 
         _context.Reportes.Add(reporte);
         await _context.SaveChangesAsync();
 
-        return Ok(new ReporteClienteDto(
-            reporte.Id,
-            reporte.SuministroId,
-            reporte.Tipo,
-            reporte.Descripcion,
-            reporte.Estado,
-            reporte.FechaCreacion,
-            reporte.FechaActualizacion,
-            reporte.NotaSeguimiento));
+        return Ok(reporte);
     }
 
     // El suministro debe pertenecer a quien hace la petición (o ser administrador)
@@ -81,6 +101,15 @@ public class ReportesController : ControllerBase
         User.EsAdmin() ||
         await _context.Suministros.AnyAsync(s => s.Id == suministroId && s.UsuarioId == User.Id());
 }
+
+public class CrearReporteFormDto
+{
+    public int SuministroId { get; set; }
+    public string Tipo { get; set; } = string.Empty;
+    public string Descripcion { get; set; } = string.Empty;
+    public IFormFile? Imagen { get; set; }
+}
+
 
 public record CrearReporteDto(int SuministroId, string Tipo, string Descripcion);
 
@@ -92,4 +121,5 @@ public record ReporteClienteDto(
     string Estado,
     DateTime FechaCreacion,
     DateTime? FechaActualizacion,
+    string? ImagenUrl,
     string? NotaSeguimiento);

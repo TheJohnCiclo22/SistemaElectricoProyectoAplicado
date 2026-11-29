@@ -11,6 +11,10 @@ const api = axios.create({
 
 // Adjunta el token de la sesión en cada petición
 api.interceptors.request.use((config) => {
+  if (config.data instanceof FormData) {
+    delete config.headers['Content-Type'];
+  }
+
   try {
     const sesion = JSON.parse(localStorage.getItem(CLAVE_SESION));
     if (sesion?.token) config.headers.Authorization = `Bearer ${sesion.token}`;
@@ -100,6 +104,11 @@ export const crearSuministroAdmin = async (datos) =>
 
 export const registrarConsumoYFactura = async (datos) => {
   const res = await api.post('/admin/suministros/consumo-factura', datos);
+  return res.data;
+};
+
+export const buscarSectoresMapa = async (query) => {
+  const res = await api.get('/sectores/buscar', { params: { q: query } });
   return res.data;
 };
 

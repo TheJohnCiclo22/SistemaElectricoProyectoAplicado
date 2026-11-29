@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { useState } from 'react';
 import { useAuth } from '../context/AuthContext.jsx';
-import { getSectores, mensajeDeError } from '../services/api';
+import { mensajeDeError } from '../services/api';
 import MarcaLumora from '../components/MarcaLumora';
+import SectorAutocomplete from '../components/SectorAutocomplete';
 import '../styles/auth.css';
 import { rutaInicio } from '../utils/roles';
+import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 
 const CAMPOS_VACIOS = {
   nombreCompleto: '',
@@ -12,7 +13,7 @@ const CAMPOS_VACIOS = {
   password: '',
   confirmar: '',
   direccion: '',
-  sector: '',
+  sector: null,
 };
 
 const destinoPorRol = (usuario) => rutaInicio(usuario.rol);
@@ -33,7 +34,9 @@ function validar(modo, c) {
   }
   if (c.confirmar !== c.password) errores.confirmar = 'Las contraseñas no coinciden.';
   if (c.direccion.trim().length < 5) errores.direccion = 'Escribe la dirección del servicio.';
-  if (!c.sector) errores.sector = 'Selecciona tu sector.';
+  if (!c.sector?.nombreCompleto) {
+    errores.sector = 'Busca tu sector y selecciona una ubicación de la lista.';
+  }
 
   return errores;
 }
@@ -55,20 +58,15 @@ function Campo({ id, etiqueta, error, children }) {
 export default function Login() {
   const { usuario, iniciarSesion, crearCuenta } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
 
-  const [modo, setModo] = useState('login');
+  const [modo, setModo] = useState(
+    searchParams.get('modo') === 'registro' ? 'registro' : 'login'
+  );
   const [campos, setCampos] = useState(CAMPOS_VACIOS);
   const [errores, setErrores] = useState({});
   const [errorServidor, setErrorServidor] = useState('');
   const [enviando, setEnviando] = useState(false);
-  const [sectores, setSectores] = useState([]);
-
-  useEffect(() => {
-    if (modo !== 'registro' || sectores.length > 0) return;
-    getSectores()
-      .then(setSectores)
-      .catch((err) => setErrorServidor(mensajeDeError(err, 'No se pudo cargar la lista de sectores.')));
-  }, [modo, sectores.length]);
 
   if (usuario) return <Navigate to={destinoPorRol(usuario)} replace />;
 
@@ -137,6 +135,26 @@ export default function Login() {
           <circle cx="400" cy="150" r="5" fill="#fff" />
           <circle cx="400" cy="205" r="5" fill="#ffa21a" />
           <circle cx="400" cy="260" r="5" fill="#fff" />
+
+          <g transform="translate(142, 207)">
+            <path
+              d="M-2.5 0 L-1.5 -4.5 M2.5 0 L1.5 -4.5"
+              stroke="#cfe0e6"
+              strokeWidth="1.3"
+              strokeLinecap="round"
+            />
+            <path d="M6 -7 L18 -12 L15.5 -6 L7 -4.5 Z" fill="#18596a" />
+            <path
+              d="M-8 -13 C-8 -18.5, -1 -20, 2.5 -16 C6 -13, 9 -10, 8 -6 C6.5 -3, -1 -2.5, -5.5 -5.5 C-9 -8, -9.5 -10.5, -8 -13 Z"
+              fill="#e8f1f4"
+            />
+            <path
+              d="M-2 -12 C2 -12.5, 6.5 -9.5, 8.5 -6.5 C4.5 -5.5, 0 -6.5, -2 -12 Z"
+              fill="#9ab8c2"
+            />
+            <path d="M-8.2 -14.8 L-13 -13.6 L-8.2 -12.4 Z" fill="#ffa21a" />
+            <circle cx="-5.2" cy="-14.3" r="1" fill="#06262f" />
+          </g>
         </svg>
       </aside>
 
@@ -183,15 +201,16 @@ export default function Login() {
                 <input type="text" autoComplete="street-address" {...props('direccion')} />
               </Campo>
 
-              <Campo id="auth-sector" etiqueta="Sector" error={errores.sector}>
-                <select {...props('sector')}>
-                  <option value="">Selecciona tu sector</option>
-                  {sectores.map((s) => (
-                    <option key={s} value={s}>
-                      {s}
-                    </option>
-                  ))}
-                </select>
+              <Campo id="auth-sector" etiqueta="Sector o barrio" error={errores.sector}>
+                <SectorAutocomplete
+                  id="auth-sector"
+                  value={campos.sector}
+                  onSelect={(sectorSeleccionado) =>
+                    setCampos((prev) => ({ ...prev, sector: sectorSeleccionado }))
+                  }
+                  aria-invalid={Boolean(errores.sector)}
+                  aria-describedby={errores.sector ? 'auth-sector-error' : undefined}
+                />
               </Campo>
             </>
           )}

@@ -1,0 +1,143 @@
+.chart-detalle-activo {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  padding: 14px 16px;
+  margin-bottom: 18px;
+  border: 1px solid #e2e9f7;
+  border-radius: 10px;
+  background: #f7f9fe;
+}
+
+.chart-detalle-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  color: #5f6b80;
+  margin-bottom: 3px;
+}
+
+.chart-detalle-activo strong {
+  font-size: 14.5px;
+  font-weight: 750;
+  color: #17243a;
+  font-variant-numeric: tabular-nums;
+}
+
+.chart-var-sube {
+  color: #b45309 !important;
+}
+
+.chart-var-baja {
+  color: #15803d !important;
+}
+
+.chart-area-scroll {
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.consumption-chart-grid {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  min-width: 460px;
+  height: 195px;
+}
+
+.chart-col-btn {
+  flex: 1;
+  min-width: 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 4px 2px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.chart-col-btn:hover {
+  background: #f3f6fc;
+}
+
+.chart-col-btn.is-active {
+  background: #eef4ff;
+  border-color: #c8dafc;
+}
+
+.chart-col-valor {
+  font-size: 10.5px;
+  font-weight: 650;
+  color: #758198;
+  margin-bottom: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.chart-col-btn.is-active .chart-col-valor {
+  color: #2457c5;
+  font-weight: 750;
+}
+
+.chart-col-track {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0 3px 6px;
+  border-bottom: 1px solid #e3e8f0;
+}
+
+.chart-col-bar {
+  width: 100%;
+  max-width: 34px;
+  border-radius: 5px 5px 0 0;
+  background: #8fb0f9;
+  transition: height 0.25s ease, background-color 0.15s ease;
+}
+
+.chart-col-btn:hover .chart-col-bar {
+  background: #5584ec;
+}
+
+.chart-col-btn.is-active .chart-col-bar {
+  background: #2457c5;
+}
+
+.chart-col-mes {
+  margin-top: 6px;
+  font-size: 11px;
+  font-weight: 650;
+  color: #475569;
+}
+
+.chart-col-btn.is-active .chart-col-mes {
+  color: #2457c5;
+  font-weight: 750;
+}
+
+.chart-col-anio {
+  font-size: 9.5px;
+  color: #8a96aa;
+  line-height: 1.2;
+}
+
+.chart-legend--spread {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.chart-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+@media (max-width: 650px) {
+  .chart-detalle-activo {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

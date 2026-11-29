@@ -29,6 +29,8 @@ public class AdminSuministrosController : ControllerBase
 
     // GET: api/admin/suministros
     [HttpGet]
+    // GET: api/admin/suministros
+    [HttpGet]
     public async Task<ActionResult<IEnumerable<SuministroGestionDto>>> ObtenerTodos()
     {
         var suministros = await _context.Suministros
@@ -38,7 +40,7 @@ public class AdminSuministrosController : ControllerBase
                 s.Id,
                 s.NumeroContrato,
                 s.Direccion,
-                s.Sector,
+                s.Sector.NombreCompleto,
                 s.UsuarioId,
                 s.Usuario != null ? s.Usuario.NombreCompleto : "Sin usuario",
                 s.Facturas.Count,
@@ -70,22 +72,27 @@ public class AdminSuministrosController : ControllerBase
     }
 
     // POST: api/admin/suministros
-   
     [HttpPost]
     public async Task<ActionResult<SuministroGestionDto>> Crear([FromBody] CrearSuministroDto dto)
     {
-
         if (dto.Simulacion is not null && !User.IsInRole("Administrador"))
             return Forbid();
 
         var direccion = dto.Direccion.Trim();
 
-
         if (direccion.Length < 5 || direccion.Length > 250)
             return BadRequest(new { mensaje = "Escribe la dirección del servicio (entre 5 y 250 caracteres)." });
 
-        if (!Catalogos.Sectores.Contains(dto.Sector))
-            return BadRequest(new { mensaje = "Selecciona un sector válido." });
+        if (dto.Sector is null ||
+            string.IsNullOrWhiteSpace(dto.Sector.Nombre) ||
+            string.IsNullOrWhiteSpace(dto.Sector.NombreCompleto))
+        {
+            return BadRequest(new { mensaje = "Busca y selecciona un sector válido." });
+        }
+
+        var nombreSectorCompleto = dto.Sector.NombreCompleto.Trim();
+        if (nombreSectorCompleto.Length > 200)
+            return BadRequest(new { mensaje = "El nombre del sector es demasiado largo." });
 
         if (dto.Simulacion is not null)
         {
@@ -102,13 +109,29 @@ public class AdminSuministrosController : ControllerBase
         if (cliente.Rol != "Cliente")
             return BadRequest(new { mensaje = "Solo se pueden asignar suministros a cuentas de cliente." });
 
+        var sector = await _context.Sectores
+            .FirstOrDefaultAsync(s => s.NombreCompleto == nombreSectorCompleto);
+
+        if (sector is null)
+        {
+            sector = new Sector
+            {
+                Nombre = dto.Sector.Nombre.Trim(),
+                Municipio = dto.Sector.Municipio?.Trim(),
+                Provincia = dto.Sector.Provincia?.Trim(),
+                NombreCompleto = nombreSectorCompleto,
+                Latitud = dto.Sector.Latitud,
+                Longitud = dto.Sector.Longitud
+            };
+        }
+
         var contrato = await Contratos.SiguienteNumeroAsync(_context);
 
         var suministro = new Suministro
         {
             NumeroContrato = contrato,
             Direccion = direccion,
-            Sector = dto.Sector,
+            Sector = sector,
             UsuarioId = cliente.Id
         };
 
@@ -142,7 +165,7 @@ public class AdminSuministrosController : ControllerBase
             suministro.Id,
             suministro.NumeroContrato,
             suministro.Direccion,
-            suministro.Sector,
+            sector.NombreCompleto,
             cliente.Id,
             cliente.NombreCompleto,
             suministro.Facturas.Count,
@@ -317,7 +340,7 @@ public static class Contratos
 
 public record SimulacionDto(int Meses, decimal ConsumoPromedio, bool IncluirVencida, int Semilla);
 
-public record CrearSuministroDto(int UsuarioId, string Direccion, string Sector, SimulacionDto? Simulacion);
+public record CrearSuministroDto(int UsuarioId, string Direccion, SectorRegistroDto? Sector, SimulacionDto? Simulacion);
 
 public record SuministroGestionDto(
     int Id,

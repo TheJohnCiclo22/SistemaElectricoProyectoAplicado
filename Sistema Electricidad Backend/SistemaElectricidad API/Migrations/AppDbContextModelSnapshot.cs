@@ -17,7 +17,7 @@ namespace SistemaElectricidad_API.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.13")
+                .HasAnnotation("ProductVersion", "10.0.14")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -43,8 +43,8 @@ namespace SistemaElectricidad_API.Migrations
 
                     b.Property<string>("SectorAfectado")
                         .IsRequired()
-                        .HasMaxLength(80)
-                        .HasColumnType("nvarchar(80)");
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
 
                     b.Property<string>("Tipo")
                         .IsRequired()
@@ -207,6 +207,10 @@ namespace SistemaElectricidad_API.Migrations
                     b.Property<DateTime>("FechaCreacion")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("ImagenUrl")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
                     b.Property<string>("NotaSeguimiento")
                         .HasMaxLength(1000)
                         .HasColumnType("nvarchar(1000)");
@@ -228,6 +232,49 @@ namespace SistemaElectricidad_API.Migrations
                     b.ToTable("Reportes");
                 });
 
+            modelBuilder.Entity("SistemaElectricidad_API.Models.Sector", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("FechaRegistro")
+                        .HasColumnType("datetime2");
+
+                    b.Property<double?>("Latitud")
+                        .HasColumnType("float");
+
+                    b.Property<double?>("Longitud")
+                        .HasColumnType("float");
+
+                    b.Property<string>("Municipio")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("NombreCompleto")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("Provincia")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("NombreCompleto")
+                        .IsUnique();
+
+                    b.ToTable("Sectores");
+                });
+
             modelBuilder.Entity("SistemaElectricidad_API.Models.Suministro", b =>
                 {
                     b.Property<int>("Id")
@@ -246,10 +293,8 @@ namespace SistemaElectricidad_API.Migrations
                         .HasMaxLength(30)
                         .HasColumnType("nvarchar(30)");
 
-                    b.Property<string>("Sector")
-                        .IsRequired()
-                        .HasMaxLength(80)
-                        .HasColumnType("nvarchar(80)");
+                    b.Property<int>("SectorId")
+                        .HasColumnType("int");
 
                     b.Property<int>("UsuarioId")
                         .HasColumnType("int");
@@ -259,7 +304,7 @@ namespace SistemaElectricidad_API.Migrations
                     b.HasIndex("NumeroContrato")
                         .IsUnique();
 
-                    b.HasIndex("Sector");
+                    b.HasIndex("SectorId");
 
                     b.HasIndex("UsuarioId");
 
@@ -350,13 +395,26 @@ namespace SistemaElectricidad_API.Migrations
 
             modelBuilder.Entity("SistemaElectricidad_API.Models.Suministro", b =>
                 {
+                    b.HasOne("SistemaElectricidad_API.Models.Sector", "Sector")
+                        .WithMany("Suministros")
+                        .HasForeignKey("SectorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("SistemaElectricidad_API.Models.Usuario", "Usuario")
                         .WithMany("Suministros")
                         .HasForeignKey("UsuarioId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.Navigation("Sector");
+
                     b.Navigation("Usuario");
+                });
+
+            modelBuilder.Entity("SistemaElectricidad_API.Models.Sector", b =>
+                {
+                    b.Navigation("Suministros");
                 });
 
             modelBuilder.Entity("SistemaElectricidad_API.Models.Suministro", b =>

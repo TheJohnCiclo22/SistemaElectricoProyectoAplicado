@@ -27,9 +27,17 @@ public class AuthController : ControllerBase
         _config = config;
     }
 
-    // GET: api/auth/sectores
     [HttpGet("sectores")]
-    public ActionResult<IEnumerable<string>> ObtenerSectores() => Ok(Catalogos.Sectores);
+    public async Task<ActionResult<IEnumerable<string>>> ObtenerSectores()
+    {
+        var sectores = await _context.Sectores
+            .AsNoTracking()
+            .OrderBy(s => s.NombreCompleto)
+            .Select(s => s.NombreCompleto)
+            .ToListAsync();
+
+        return Ok(sectores);
+    }
 
     // POST: api/auth/login
     [HttpPost("login")]
@@ -72,11 +80,36 @@ public class AuthController : ControllerBase
         if (direccion.Length < 5 || direccion.Length > 250)
             return BadRequest(new { mensaje = "Escribe la dirección del servicio." });
 
-        if (!Catalogos.Sectores.Contains(dto.Sector))
-            return BadRequest(new { mensaje = "Selecciona un sector válido." });
+        if (dto.Sector is null ||
+            string.IsNullOrWhiteSpace(dto.Sector.Nombre) ||
+            string.IsNullOrWhiteSpace(dto.Sector.NombreCompleto))
+        {
+            return BadRequest(new { mensaje = "Busca y selecciona un sector válido." });
+        }
+
+        var nombreSectorCompleto = dto.Sector.NombreCompleto.Trim();
+        if (nombreSectorCompleto.Length > 200)
+            return BadRequest(new { mensaje = "El nombre del sector es demasiado largo." });
 
         if (await _context.Usuarios.AnyAsync(u => u.Email == email))
             return Conflict(new { mensaje = "Ya existe una cuenta con ese correo." });
+
+        // Busca el sector en la BD; si es la primera vez que aparece, lo registra
+        var sector = await _context.Sectores
+            .FirstOrDefaultAsync(s => s.NombreCompleto == nombreSectorCompleto);
+
+        if (sector is null)
+        {
+            sector = new Sector
+            {
+                Nombre = dto.Sector.Nombre.Trim(),
+                Municipio = dto.Sector.Municipio?.Trim(),
+                Provincia = dto.Sector.Provincia?.Trim(),
+                NombreCompleto = nombreSectorCompleto,
+                Latitud = dto.Sector.Latitud,
+                Longitud = dto.Sector.Longitud
+            };
+        }
 
         var usuario = new Usuario
         {
@@ -89,7 +122,7 @@ public class AuthController : ControllerBase
         {
             NumeroContrato = await SiguienteNumeroContratoAsync(),
             Direccion = direccion,
-            Sector = dto.Sector
+            Sector = sector
         });
 
         _context.Usuarios.Add(usuario);
@@ -177,8 +210,24 @@ public class AuthController : ControllerBase
 
 public record LoginDto(string Email, string Password);
 
-public record RegistroDto(string NombreCompleto, string Email, string Password, string Direccion, string Sector);
+public class RegistroDto
+{
+    public string NombreCompleto { get; set; } = string.Empty;
+    public string Email { get; set; } = string.Empty;
+    public string Password { get; set; } = string.Empty;
+    public string Direccion { get; set; } = string.Empty;
+    public SectorRegistroDto? Sector { get; set; }
+}
 
+public class SectorRegistroDto
+{
+    public string Nombre { get; set; } = string.Empty;
+    public string? Municipio { get; set; }
+    public string? Provincia { get; set; }
+    public string NombreCompleto { get; set; } = string.Empty;
+    public double? Latitud { get; set; }
+    public double? Longitud { get; set; }
+}
 public record UsuarioSesionDto(int Id, string NombreCompleto, string Email, string Rol);
 
 public record AuthRespuestaDto(string Token, DateTime Expira, UsuarioSesionDto Usuario);

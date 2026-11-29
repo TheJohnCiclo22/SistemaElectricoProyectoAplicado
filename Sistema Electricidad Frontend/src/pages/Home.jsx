@@ -3,6 +3,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import ConsumoChart from '../components/ConsumoChart';
 import AvisosPanel from '../components/AvisosPanel';
 import SinSuministros from '../components/SinSuministros';
+import './Home.css';
 
 export default function Home() {
   const { usuario } = useAuth();
@@ -13,21 +14,30 @@ export default function Home() {
   const nombre = usuario.nombreCompleto.split(' ')[0];
 
   return (
-    <>
-      <header className="page-header">
-        <h1>Hola, {nombre}</h1>
-        <p>Este es el resumen de tu servicio eléctrico.</p>
+    <div className="home-view">
+      <header className="home-view-header">
+        <div>
+          <span className="home-view-eyebrow">Panel de cliente · Lumora</span>
+          <h1>Hola, {nombre}</h1>
+          <p>Este es el resumen de tu servicio eléctrico.</p>
+        </div>
+
+        <div className="home-view-header-actions">
+          <Link className="home-header-link" to="/facturas">
+            Historial de facturas →
+          </Link>
+        </div>
       </header>
 
-      <section className="supply-card">
+      <section className="supply-card" aria-label="Información del suministro activo">
         <div className="supply-icon" aria-hidden="true">
           <svg
             viewBox="0 0 24 24"
-            width="25"
-            height="25"
+            width="24"
+            height="24"
             fill="none"
             stroke="currentColor"
-            strokeWidth="1.8"
+            strokeWidth="1.9"
             strokeLinecap="round"
             strokeLinejoin="round"
           >
@@ -65,6 +75,6 @@ export default function Home() {
           <AvisosPanel />
         </aside>
       </div>
-    </>
+    </div>
   );
 }

@@ -16,6 +16,27 @@ public static class DbSeeder
         var hoy = DateTime.UtcNow;
         var hasher = new PasswordHasher<Usuario>();
 
+        // --- Sectores reales iniciales ---
+        var sectorAltagracia = new Sector
+        {
+            Nombre = "Barrio La Altagracia",
+            Municipio = "Cotuí",
+            Provincia = "Sánchez Ramírez",
+            NombreCompleto = "Barrio La Altagracia, Cotuí, Sánchez Ramírez",
+            Latitud = 19.0527,
+            Longitud = -70.1494
+        };
+
+        var sectorPuebloNuevo = new Sector
+        {
+            Nombre = "Pueblo Nuevo",
+            Municipio = "Cotuí",
+            Provincia = "Sánchez Ramírez",
+            NombreCompleto = "Pueblo Nuevo, Cotuí, Sánchez Ramírez",
+            Latitud = 19.0581,
+            Longitud = -70.1532
+        };
+
         // --- Usuarios ---
         var admin = new Usuario
         {
@@ -37,12 +58,12 @@ public static class DbSeeder
         var pagos = new List<Pago>();
 
         var s1 = CrearSuministro(
-            "CNT-1001", "Calle Principal #45", "Sector Centro",
+            "CNT-1001", "Calle Principal #45", sectorAltagracia,
             new[] { 165m, 158m, 172m, 190m, 215m, 240m, 255m, 250m, 230m, 205m, 185m, 170m },
             hoy, facturaAnteriorVencida: true, pagos);
 
         var s2 = CrearSuministro(
-            "CNT-1002", "Av. Las Palmas #12", "Sector Norte",
+            "CNT-1002", "Av. Las Palmas #12", sectorPuebloNuevo,
             new[] { 95m, 92m, 98m, 105m, 118m, 130m, 138m, 135m, 125m, 110m, 102m, 97m },
             hoy, facturaAnteriorVencida: false, pagos);
 
@@ -73,7 +94,7 @@ public static class DbSeeder
             }
         };
 
-        // --- Avisos ---
+        // --- Avisos (coincidiendo con los sectores reales registrados) ---
         var avisos = new List<Aviso>
         {
             new()
@@ -81,7 +102,7 @@ public static class DbSeeder
                 Titulo = "Mantenimiento programado",
                 Mensaje = "Habrá un corte de servicio de 8:00 a. m. a 12:00 m. por trabajos de mantenimiento en la red.",
                 Tipo = "Mantenimiento",
-                SectorAfectado = "Sector Norte",
+                SectorAfectado = sectorPuebloNuevo.NombreCompleto,
                 FechaPublicacion = hoy.AddDays(-1)
             },
             new()
@@ -89,7 +110,7 @@ public static class DbSeeder
                 Titulo = "Interrupción imprevista",
                 Mensaje = "Una falla en una línea de distribución dejó sin servicio a varias calles. Nuestro equipo trabaja en la reparación.",
                 Tipo = "Interrupcion",
-                SectorAfectado = "Sector Centro",
+                SectorAfectado = sectorAltagracia.NombreCompleto,
                 FechaPublicacion = hoy.AddHours(-6)
             },
             new()
@@ -103,9 +124,9 @@ public static class DbSeeder
             new()
             {
                 Titulo = "Trabajos finalizados",
-                Mensaje = "Concluyó el mantenimiento en el Sector Sur y el servicio fue restablecido.",
+                Mensaje = "Concluyó el mantenimiento en la subestación y el servicio fue restablecido.",
                 Tipo = "Mantenimiento",
-                SectorAfectado = "Sector Sur",
+                SectorAfectado = sectorAltagracia.NombreCompleto,
                 FechaPublicacion = hoy.AddDays(-15),
                 Activo = false
             }
@@ -120,7 +141,7 @@ public static class DbSeeder
     }
 
     private static Suministro CrearSuministro(
-        string contrato, string direccion, string sector,
+        string contrato, string direccion, Sector sector,
         decimal[] kwhPorMes, DateTime hoy, bool facturaAnteriorVencida, List<Pago> pagos)
     {
         var suministro = new Suministro

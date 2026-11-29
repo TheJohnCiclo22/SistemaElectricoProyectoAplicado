@@ -12,8 +12,9 @@ public class Reporte
 
     // Recibido, EnRevision, Asignado, EnAtencion, Resuelto, Cerrado
     public string Estado { get; set; } = "Recibido";
-
     public DateTime FechaCreacion { get; set; } = DateTime.UtcNow;
     public DateTime? FechaActualizacion { get; set; }
+    public string? ImagenUrl { get; set; } // Ej: "/uploads/reportes/3f8a9c2e.webp"
+
     public string? NotaSeguimiento { get; set; }
 }

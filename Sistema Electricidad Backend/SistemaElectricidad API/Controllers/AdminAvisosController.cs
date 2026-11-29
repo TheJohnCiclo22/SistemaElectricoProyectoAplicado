@@ -39,7 +39,7 @@ public class AdminAvisosController : ControllerBase
     [HttpPost]
     public async Task<ActionResult<AvisoAdminDto>> Crear([FromBody] GuardarAvisoDto dto)
     {
-        var error = Validar(dto);
+        var error = await ValidarAsync(dto);
         if (error is not null)
             return BadRequest(new { mensaje = error });
 
@@ -48,7 +48,7 @@ public class AdminAvisosController : ControllerBase
             Titulo = dto.Titulo.Trim(),
             Mensaje = dto.Mensaje.Trim(),
             Tipo = dto.Tipo,
-            SectorAfectado = dto.SectorAfectado,
+            SectorAfectado = dto.SectorAfectado.Trim(),
             Activo = dto.Activo,
             FechaPublicacion = DateTime.UtcNow
         };
@@ -65,7 +65,7 @@ public class AdminAvisosController : ControllerBase
     [HttpPut("{id:int}")]
     public async Task<ActionResult<AvisoAdminDto>> Actualizar(int id, [FromBody] GuardarAvisoDto dto)
     {
-        var error = Validar(dto);
+        var error = await ValidarAsync(dto);
         if (error is not null)
             return BadRequest(new { mensaje = error });
 
@@ -76,7 +76,7 @@ public class AdminAvisosController : ControllerBase
         aviso.Titulo = dto.Titulo.Trim();
         aviso.Mensaje = dto.Mensaje.Trim();
         aviso.Tipo = dto.Tipo;
-        aviso.SectorAfectado = dto.SectorAfectado;
+        aviso.SectorAfectado = dto.SectorAfectado.Trim();
         aviso.Activo = dto.Activo;
         await _context.SaveChangesAsync();
 
@@ -103,10 +103,11 @@ public class AdminAvisosController : ControllerBase
         return Ok(Mapear(aviso));
     }
 
-    private static string? Validar(GuardarAvisoDto dto)
+    private async Task<string?> ValidarAsync(GuardarAvisoDto dto)
     {
         var titulo = dto.Titulo.Trim();
         var mensaje = dto.Mensaje.Trim();
+        var sectorAfectado = dto.SectorAfectado?.Trim() ?? string.Empty;
 
         if (titulo.Length < 3 || titulo.Length > 150)
             return "El título debe tener entre 3 y 150 caracteres.";
@@ -114,8 +115,15 @@ public class AdminAvisosController : ControllerBase
             return "El mensaje debe tener entre 5 y 1000 caracteres.";
         if (!Catalogos.TiposAviso.Contains(dto.Tipo))
             return "Selecciona un tipo de aviso válido.";
-        if (dto.SectorAfectado != "General" && !Catalogos.Sectores.Contains(dto.SectorAfectado))
-            return "Selecciona un sector válido.";
+
+        if (sectorAfectado != "General")
+        {
+            var existeSector = await _context.Sectores
+                .AnyAsync(s => s.NombreCompleto == sectorAfectado);
+
+            if (!existeSector)
+                return "Selecciona un sector válido registrado en el sistema.";
+        }
 
         return null;
     }
