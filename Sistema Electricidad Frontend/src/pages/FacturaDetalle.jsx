@@ -1,5 +1,7 @@
-import { Link, useOutletContext, useParams } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useLocation, useOutletContext, useParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { getFacturaDocumento, mensajeDeError } from '../services/api';
 import '../styles/factura-documento.css';
 
 const TARIFA_KWH = 7.5; // Misma tarifa que usa el seeder de datos de prueba
@@ -37,20 +39,60 @@ function CodigoReferencia({ texto }) {
 
 export default function FacturaDetalle() {
   const { id } = useParams();
+  const location = useLocation();
   const { usuario } = useAuth();
-  const { suministros } = useOutletContext();
+  const contexto = useOutletContext();
+  const esVistaAdmin = location.pathname.startsWith('/admin');
 
-  const suministro = suministros.find((s) => (s.facturas ?? []).some((f) => f.id === Number(id)));
-  const factura = suministro?.facturas.find((f) => f.id === Number(id));
+  const [docRemoto, setDocRemoto] = useState(null);
+  const [cargando, setCargando] = useState(!contexto?.suministros);
+  const [error, setError] = useState('');
 
-  if (!factura) {
+  useEffect(() => {
+    if (contexto?.suministros) return;
+    setCargando(true);
+    getFacturaDocumento(id)
+      .then(setDocRemoto)
+      .catch((err) => setError(mensajeDeError(err)))
+      .finally(() => setCargando(false));
+  }, [id, contexto?.suministros]);
+
+  if (cargando) {
+    return <p style={{ padding: '24px', textAlign: 'center' }}>Cargando documento de factura…</p>;
+  }
+
+  let suministro = null;
+  let factura = null;
+  let nombreTitular = usuario.nombreCompleto;
+
+  if (contexto?.suministros) {
+    suministro = contexto.suministros.find((s) => (s.facturas ?? []).some((f) => f.id === Number(id)));
+    factura = suministro?.facturas.find((f) => f.id === Number(id));
+  } else if (docRemoto) {
+    nombreTitular = docRemoto.nombreCliente;
+    suministro = {
+      numeroContrato: docRemoto.numeroContrato,
+      direccion: docRemoto.direccion,
+      sector: docRemoto.sector,
+      consumos: docRemoto.consumos,
+      facturas: docRemoto.facturasContrato,
+    };
+    factura = docRemoto;
+  }
+
+  const rutaVolver = esVistaAdmin && docRemoto?.usuarioId
+    ? `/admin/usuarios/${docRemoto.usuarioId}`
+    : '/facturas';
+  const textoVolver = esVistaAdmin ? '← Volver al expediente del usuario' : '← Volver a mis facturas';
+
+  if (!factura || !suministro) {
     return (
       <section className="empty-state">
         <div className="empty-state-icon">▤</div>
         <h2>No encontramos esta factura</h2>
-        <p>Puede que no pertenezca a tu cuenta o que ya no exista.</p>
+        <p>{error || 'Puede que no pertenezca a tu cuenta o que ya no exista.'}</p>
         <p>
-          <Link to="/facturas">Volver a mis facturas</Link>
+          <Link to={rutaVolver}>{textoVolver}</Link>
         </p>
       </section>
     );
@@ -94,9 +136,9 @@ export default function FacturaDetalle() {
   return (
     <>
       <div className="fd-acciones no-imprimir">
-        <Link to="/facturas" className="fd-volver">
-          ← Volver a mis facturas
-        </Link>
+       <Link className="fd-volver" to={rutaVolver}>
+        {textoVolver}
+       </Link>
         <button type="button" className="primary-button" onClick={() => window.print()}>
           Imprimir o guardar como PDF
         </button>
@@ -150,7 +192,7 @@ export default function FacturaDetalle() {
             <dl className="fd-datos">
               <div>
                 <dt>Nombre</dt>
-                <dd>{usuario.nombreCompleto}</dd>
+                <dd>{nombreTitular}</dd>
               </div>
               <div>
                 <dt>Dirección del servicio</dt>

@@ -283,15 +283,16 @@
 }
 
 .admin-sector-pill {
-  display: inline-flex;
-  align-items: center;
-  padding: 4px 10px;
+  display: inline-block;
+  max-width: 240px;
+  padding: 5px 10px;
   border: 1px solid #f2dfb8;
-  border-radius: 999px;
+  border-radius: 8px;
   background: #fff8e9;
   color: #93620e;
   font-size: 12px;
   font-weight: 700;
+  line-height: 1.35;
 }
 
 /* Tablas */
@@ -453,4 +454,103 @@
   .admin-reporte-cabecera {
     flex-direction: column;
   }
+}
+
+/* Ajuste de navegación superior cuando hay múltiples secciones en el panel */
+.app-nav .app-nav-inner {
+  gap: 14px;
+}
+
+.app-nav .app-brand {
+  flex-shrink: 0;
+  gap: 8px;
+}
+
+.app-nav .app-links {
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.app-nav .app-links a {
+  padding: 6px 9px;
+  font-size: 13.5px;
+  white-space: nowrap;
+}
+
+.app-nav .app-derecha {
+  flex-shrink: 0;
+  gap: 10px;
+  margin-left: auto;
+}
+
+.app-nav .app-usuario {
+  max-width: 175px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13.5px;
+}
+
+.app-nav .app-salir {
+  padding: 6px 12px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+@media (max-width: 1140px) {
+  .app-nav .app-nav-inner {
+    flex-wrap: wrap;
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+
+  .app-nav .app-links {
+    order: 3;
+    flex-basis: 100%;
+    padding-top: 6px;
+    border-top: 1px solid rgb(255 255 255 / 12%);
+  }
+}
+
+/* Estados de suministro y acciones destructivas suaves */
+.admin-badge-inactivo {
+  background: #f2f4f7 !important;
+  color: #475467 !important;
+}
+
+.boton-peligro-suave {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  padding: 6px 12px;
+  border: 1px solid #f4c7c3;
+  border-radius: 8px;
+  background: #fff5f4;
+  color: #b42318;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.boton-peligro-suave:hover:not(:disabled) {
+  border-color: #b42318;
+  background: #fde8e6;
+}
+
+.boton-peligro-suave:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.admin-nota-info {
+  margin: 0 0 18px;
+  padding: 12px 16px;
+  border: 1px solid #dce6ff;
+  border-radius: 10px;
+  background: #f4f7ff;
+  color: #1e3a8a;
+  font-size: 13px;
+  line-height: 1.5;
 }

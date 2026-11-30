@@ -3,7 +3,6 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SistemaElectricidad_API.Data;
 using SistemaElectricidad_API.Models;
-using static SistemaElectricidad_API.Controllers.ConsumosController;
 
 namespace SistemaElectricidad_API.Controllers;
 
@@ -101,24 +100,26 @@ public class AdminController : ControllerBase
             .ToListAsync();
 
         var suministrosDto = usuario.Suministros
-            .OrderByDescending(s => s.Id)
-            .Select(s =>
-            {
-                var ultimoConsumo = s.Consumos
-                    .OrderByDescending(c => c.Anio)
-                    .ThenByDescending(c => c.Mes)
-                    .FirstOrDefault();
+             .OrderByDescending(s => s.Id)
+             .Select(s =>
+             {
+                 var ultimoConsumo = s.Consumos
+                     .OrderByDescending(c => c.Anio)
+                     .ThenByDescending(c => c.Mes)
+                     .FirstOrDefault();
 
-                return new SuministroExpedienteDto(
-                    s.Id,
-                    s.NumeroContrato,
-                    s.Direccion,
-                    s.Sector?.NombreCompleto ?? "Sin sector",
-                    s.Facturas.Count,
-                    s.Consumos.Count,
-                    ultimoConsumo is null ? null : $"{ultimoConsumo.KilovatiosHora:N2} kWh ({ultimoConsumo.Mes:D2}/{ultimoConsumo.Anio})");
-            })
-            .ToList();
+                 return new SuministroExpedienteDto(
+                     s.Id,
+                     s.NumeroContrato,
+                     s.Direccion,
+                     s.Sector?.NombreCompleto ?? "Sin sector",
+                     s.Facturas.Count,
+                     s.Consumos.Count,
+                     ultimoConsumo is null ? null : $"{ultimoConsumo.KilovatiosHora:N2} kWh ({ultimoConsumo.Mes:D2}/{ultimoConsumo.Anio})",
+                     s.Activo,
+                     s.MotivoInactivacion);
+             })
+             .ToList();
 
         var facturasDto = usuario.Suministros
             .SelectMany(s => s.Facturas.Select(f => new FacturaExpedienteDto(
@@ -136,6 +137,26 @@ public class AdminController : ControllerBase
         var montoPorCobrar = facturasDto.Where(f => f.Estado != "Pagada").Sum(f => f.Monto);
         var totalPagado = pagos.Where(p => p.Estado == "Aprobado").Sum(p => p.Monto);
 
+        var esPersonal = usuario.Rol is "Administrador" or "Empleado";
+
+        var solicitudesAprobadas = esPersonal
+            ? await _context.SolicitudesSuministro.CountAsync(s => s.ResueltoPorId == id && s.Estado == "Aprobada")
+            : 0;
+
+        var solicitudesRechazadas = esPersonal
+            ? await _context.SolicitudesSuministro.CountAsync(s => s.ResueltoPorId == id && s.Estado == "Rechazada")
+            : 0;
+
+        var actividad = esPersonal
+            ? await _context.RegistrosActividad
+                .AsNoTracking()
+                .Where(a => a.UsuarioId == id)
+                .OrderByDescending(a => a.FechaUtc)
+                .Take(50)
+                .Select(a => new ActividadExpedienteDto(a.Id, a.Modulo, a.Accion, a.Detalle, a.FechaUtc))
+                .ToListAsync()
+            : new List<ActividadExpedienteDto>();
+
         return Ok(new UsuarioExpedienteDto(
             usuario.Id,
             usuario.NombreCompleto,
@@ -146,6 +167,9 @@ public class AdminController : ControllerBase
             montoPorCobrar,
             totalPagado,
             reportes.Count(r => !estadosCerrados.Contains(r.Estado)),
+            solicitudesAprobadas,
+            solicitudesRechazadas,
+            actividad,
             suministrosDto,
             facturasDto,
             pagos,
@@ -192,6 +216,16 @@ public class AdminController : ControllerBase
 
         var anterior = usuario.Rol;
         usuario.Rol = dto.Rol;
+
+        _context.RegistrosActividad.Add(new RegistroActividad
+        {
+            UsuarioId = User.Id(),
+            Modulo = "Usuarios",
+            Accion = "Cambiar rol",
+            Detalle = $"Cambió el rol de {usuario.NombreCompleto} de {anterior} a {dto.Rol}.",
+            EntidadId = usuario.Id
+        });
+
         await _context.SaveChangesAsync();
 
         _logger.LogInformation(
@@ -207,63 +241,7 @@ public class AdminController : ControllerBase
             usuario.Suministros.Count));
     }
 
-    //// GET: api/admin/suministros
-    //[HttpGet("suministros")]
-    //public async Task<ActionResult<IEnumerable<object>>> GetSuministrosAdmin()
-    //{
-    //    var suministros = await _context.Suministros
-    //        .Include(s => s.Usuario)
-    //        .Select(s => new {
-    //            id = s.Id,
-    //            numeroContrato = s.NumeroContrato,
-    //            nombreCliente = s.Usuario != null ? s.Usuario.NombreCompleto : "Sin Asignar",
-    //            sector = s.Sector
-    //        })
-    //        .ToListAsync();
 
-    //    return Ok(suministros);
-    //}
-    // POST: api/admin/consumos-facturas
-    //[HttpPost("consumos-facturas")]
-    //public async Task<IActionResult> RegistrarConsumoYFactura([FromBody] RegistrarConsumoDto dto)
-    //{
-    //    var suministro = await _context.Suministros.FindAsync(dto.SuministroId);
-    //    if (suministro == null)
-    //        return NotFound(new { mensaje = "El suministro o contrato no fue encontrado." });
-
-    //    // 1. Calcular costo estimado (ej: 7.50 por kWh)
-    //    decimal costoTotal = dto.KilovatiosHora * 7.50m;
-
-    //    // 2. Registrar el consumo mensual
-    //    var nuevoConsumo = new ConsumoMensual
-    //    {
-    //        SuministroId = dto.SuministroId,
-    //        Anio = dto.Anio,
-    //        Mes = dto.Mes,
-    //        KilovatiosHora = dto.KilovatiosHora,
-    //        CostoEstimado = costoTotal
-    //    };
-
-    //    // CORREGIDO AQUÍ: Usamos _context.Consumos tal como está en tu DbContext
-    //    _context.Consumos.Add(nuevoConsumo);
-
-    //    // 3. Emitir la factura asociada
-    //    var nuevaFactura = new Factura
-    //    {
-    //        SuministroId = dto.SuministroId,
-    //        Monto = costoTotal,
-    //        Estado = "Pendiente",
-    //        FechaEmision = DateTime.UtcNow,
-    //        FechaVencimiento = DateTime.UtcNow.AddDays(30)
-    //    };
-    //    _context.Facturas.Add(nuevaFactura);
-
-    //    await _context.SaveChangesAsync();
-
-    //    _logger.LogInformation("El administrador {Admin} registró consumo mensual y emitió factura para el suministro ID {SuministroId}", User.Id(), dto.SuministroId);
-
-    //    return Ok(new { mensaje = "Consumo registrado y factura emitida exitosamente." });
-    //}
 }
 
 
@@ -281,6 +259,24 @@ public record ResumenAdminDto(
     int AvisosActivos,
     int SolicitudesPendientes);
 
+public record ActividadExpedienteDto(
+    int Id,
+    string Modulo,
+    string Accion,
+    string Detalle,
+    DateTime FechaUtc);
+
+public record SuministroExpedienteDto(
+    int Id,
+    string NumeroContrato,
+    string Direccion,
+    string Sector,
+    int CantidadFacturas,
+    int CantidadConsumos,
+    string? UltimoConsumo,
+    bool Activo,
+    string? MotivoInactivacion);
+
 public record UsuarioExpedienteDto(
     int Id,
     string NombreCompleto,
@@ -291,19 +287,16 @@ public record UsuarioExpedienteDto(
     decimal MontoPorCobrar,
     decimal TotalPagado,
     int ReportesAbiertos,
+    int SolicitudesAprobadas,
+    int SolicitudesRechazadas,
+    List<ActividadExpedienteDto> Actividad,
     List<SuministroExpedienteDto> Suministros,
     List<FacturaExpedienteDto> Facturas,
     List<PagoExpedienteDto> Pagos,
     List<ReporteExpedienteDto> Reportes);
 
-public record SuministroExpedienteDto(
-    int Id,
-    string NumeroContrato,
-    string Direccion,
-    string Sector,
-    int CantidadFacturas,
-    int CantidadConsumos,
-    string? UltimoConsumo);
+
+
 
 public record FacturaExpedienteDto(
     int Id,

@@ -420,14 +420,18 @@
   }
 }
 
-/* Impresión: solo el documento, en A4 */
+/* Impresión: solo el documento, ajustado a una sola hoja */
 @media print {
   @page {
-    size: A4;
-    margin: 12mm;
+    size: auto;
+    margin: 8mm;
   }
 
+  html,
   body {
+    width: 100%;
+    margin: 0 !important;
+    padding: 0 !important;
     background: #fff !important;
   }
 
@@ -438,20 +442,86 @@
   }
 
   .app-contenido {
+    width: 100% !important;
     max-width: none !important;
+    margin: 0 !important;
     padding: 0 !important;
   }
 
   .fd-documento {
-    max-width: none;
-    border: 0;
-    box-shadow: none;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding-bottom: 14px !important;
+    border: 1px solid #d5dbe6 !important;
+    border-radius: 4px !important;
+    box-shadow: none !important;
+    font-size: 12px !important;
+    line-height: 1.38 !important;
   }
 
   .fd-documento,
   .fd-documento * {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
+  }
+
+  .fd-cabecera {
+    padding: 16px 24px !important;
+  }
+
+  .fd-resumen {
+    padding: 16px 24px !important;
+    gap: 14px 24px !important;
+  }
+
+  .fd-total {
+    padding: 10px 16px !important;
+  }
+
+  .fd-total strong {
+    font-size: 26px !important;
+  }
+
+  .fd-columnas {
+    padding: 0 24px !important;
+    gap: 0 24px !important;
+  }
+
+  .fd-seccion {
+    padding-top: 16px !important;
+  }
+
+  .fd-ancha {
+    padding-right: 24px !important;
+    padding-left: 24px !important;
+  }
+
+  .fd-datos div {
+    padding: 5px 0 !important;
+  }
+
+  .fd-tabla td {
+    padding: 8px 10px 8px 0 !important;
+  }
+
+  .fd-historial {
+    height: 125px !important;
+  }
+
+  .fd-hechos {
+    margin-top: 10px !important;
+    padding-top: 10px !important;
+  }
+
+  .fd-pie {
+    padding: 16px 24px 0 !important;
+  }
+
+  .fd-legal {
+    margin: 14px 24px 0 !important;
+    padding-top: 10px !important;
+    font-size: 11px !important;
   }
 
   .fd-seccion,

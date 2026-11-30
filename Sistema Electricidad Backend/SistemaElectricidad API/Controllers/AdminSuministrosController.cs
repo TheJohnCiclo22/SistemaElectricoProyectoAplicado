@@ -27,14 +27,14 @@ public class AdminSuministrosController : ControllerBase
         _logger = logger;
     }
 
-    // GET: api/admin/suministros
-    [HttpGet]
+   
     // GET: api/admin/suministros
     [HttpGet]
     public async Task<ActionResult<IEnumerable<SuministroGestionDto>>> ObtenerTodos()
     {
         var suministros = await _context.Suministros
             .AsNoTracking()
+            .Where(s => s.Usuario != null && s.Usuario.Rol == "Cliente")
             .OrderByDescending(s => s.Id)
             .Select(s => new SuministroGestionDto(
                 s.Id,
@@ -42,9 +42,11 @@ public class AdminSuministrosController : ControllerBase
                 s.Direccion,
                 s.Sector.NombreCompleto,
                 s.UsuarioId,
-                s.Usuario != null ? s.Usuario.NombreCompleto : "Sin usuario",
+                s.Usuario!.NombreCompleto,
                 s.Facturas.Count,
-                s.Consumos.Count))
+                s.Consumos.Count,
+                s.Activo,
+                s.MotivoInactivacion))
             .ToListAsync();
 
         return Ok(suministros);
@@ -147,6 +149,13 @@ public class AdminSuministrosController : ControllerBase
 
         _context.Suministros.Add(suministro);
         _context.Pagos.AddRange(pagos);
+        _context.RegistrosActividad.Add(new RegistroActividad
+        {
+            UsuarioId = User.Id(),
+            Modulo = "Suministros",
+            Accion = dto.Simulacion is not null ? "Crear suministro simulado" : "Crear suministro",
+            Detalle = $"Asignó el contrato {contrato} a {cliente.NombreCompleto} ({sector.NombreCompleto})."
+        });
 
         try
         {
@@ -169,8 +178,112 @@ public class AdminSuministrosController : ControllerBase
             cliente.Id,
             cliente.NombreCompleto,
             suministro.Facturas.Count,
-            suministro.Consumos.Count));
+            suministro.Consumos.Count,
+            suministro.Activo,
+            suministro.MotivoInactivacion));
     }
+
+    // PATCH: api/admin/suministros/5/estado  { "activo": false, "motivo": "Falta de pago" }
+    [Authorize(Policy = "SoloAdmin")]
+    [HttpPatch("{id:int}/estado")]
+    public async Task<ActionResult> CambiarEstado(int id, [FromBody] CambiarEstadoSuministroDto dto)
+    {
+        var suministro = await _context.Suministros
+            .Include(s => s.Usuario)
+            .FirstOrDefaultAsync(s => s.Id == id);
+
+        if (suministro is null)
+            return NotFound(new { mensaje = "El suministro no existe." });
+
+        if (!dto.Activo)
+        {
+            var motivo = dto.Motivo?.Trim() ?? string.Empty;
+            if (motivo.Length < 5 || motivo.Length > 300)
+                return BadRequest(new { mensaje = "Indica un motivo de inactivación (entre 5 y 300 caracteres)." });
+
+            suministro.Activo = false;
+            suministro.MotivoInactivacion = motivo;
+            suministro.FechaInactivacion = DateTime.UtcNow;
+        }
+        else
+        {
+            suministro.Activo = true;
+            suministro.MotivoInactivacion = null;
+            suministro.FechaInactivacion = null;
+        }
+
+        _context.RegistrosActividad.Add(new RegistroActividad
+        {
+            UsuarioId = User.Id(),
+            Modulo = "Suministros",
+            Accion = dto.Activo ? "Reactivar suministro" : "Inactivar suministro",
+            Detalle = dto.Activo
+                ? $"Reactivó el contrato {suministro.NumeroContrato} ({suministro.Usuario?.NombreCompleto})."
+                : $"Inactivó el contrato {suministro.NumeroContrato} ({suministro.Usuario?.NombreCompleto}). Motivo: {suministro.MotivoInactivacion}",
+            EntidadId = suministro.Id
+        });
+
+        await _context.SaveChangesAsync();
+
+        return Ok(new
+        {
+            mensaje = dto.Activo ? "Suministro reactivado." : "Suministro inactivado.",
+            activo = suministro.Activo,
+            motivoInactivacion = suministro.MotivoInactivacion
+        });
+    }
+
+    // DELETE: api/admin/suministros/5
+    [Authorize(Policy = "SoloAdmin")]
+    [HttpDelete("{id:int}")]
+    public async Task<ActionResult> Eliminar(int id)
+    {
+        var suministro = await _context.Suministros
+            .Include(s => s.Usuario)
+            .Include(s => s.Facturas)
+            .Include(s => s.Consumos)
+            .FirstOrDefaultAsync(s => s.Id == id);
+
+        if (suministro is null)
+            return NotFound(new { mensaje = "El suministro no existe." });
+
+        var tieneReportes = await _context.Reportes.AnyAsync(r => r.SuministroId == id);
+
+        if (suministro.Facturas.Count > 0 || suministro.Consumos.Count > 0 || tieneReportes)
+        {
+            return Conflict(new
+            {
+                mensaje = "Este contrato tiene facturas, lecturas o reportes históricos y no puede eliminarse. Puedes inactivarlo."
+            });
+        }
+
+        var solicitudesVinculadas = await _context.SolicitudesSuministro
+            .Where(sol => sol.SuministroId == id)
+            .ToListAsync();
+
+        foreach (var sol in solicitudesVinculadas)
+            sol.SuministroId = null;
+
+        var contrato = suministro.NumeroContrato;
+        var cliente = suministro.Usuario?.NombreCompleto ?? "Cliente";
+
+        _context.Suministros.Remove(suministro);
+        _context.RegistrosActividad.Add(new RegistroActividad
+        {
+            UsuarioId = User.Id(),
+            Modulo = "Suministros",
+            Accion = "Eliminar suministro",
+            Detalle = $"Eliminó el contrato sin historial {contrato} de {cliente}.",
+            EntidadId = id
+        });
+
+        await _context.SaveChangesAsync();
+
+        return Ok(new { mensaje = $"Contrato {contrato} eliminado." });
+    }
+
+
+
 
     private static string? ValidarSimulacion(SimulacionDto sim)
     {
@@ -266,6 +379,9 @@ public class AdminSuministrosController : ControllerBase
         if (suministro is null)
             return NotFound(new { mensaje = "El suministro no existe." });
 
+        if (!suministro.Activo)
+            return Conflict(new { mensaje = "No se pueden emitir consumos ni facturas para un suministro inactivo." });
+
         // Validar si ya existe un consumo para ese mismo año y mes en este suministro
         var consumoExistente = suministro.Consumos.FirstOrDefault(c => c.Anio == dto.Anio && c.Mes == dto.Mes);
         if (consumoExistente is not null)
@@ -302,6 +418,15 @@ public class AdminSuministrosController : ControllerBase
 
         _context.Consumos.Add(nuevoConsumo);
         _context.Facturas.Add(nuevaFactura);
+
+        _context.RegistrosActividad.Add(new RegistroActividad
+        {
+            UsuarioId = User.Id(),
+            Modulo = "Suministros",
+            Accion = "Registrar consumo y factura",
+            Detalle = $"Emitió {numeroFactura} ({dto.KilovatiosHora} kWh) para el contrato {suministro.NumeroContrato}.",
+            EntidadId = suministro.Id
+        });
 
         try
         {
@@ -342,15 +467,7 @@ public record SimulacionDto(int Meses, decimal ConsumoPromedio, bool IncluirVenc
 
 public record CrearSuministroDto(int UsuarioId, string Direccion, SectorRegistroDto? Sector, SimulacionDto? Simulacion);
 
-public record SuministroGestionDto(
-    int Id,
-    string NumeroContrato,
-    string Direccion,
-    string Sector,
-    int UsuarioId,
-    string NombreCliente,
-    int CantidadFacturas,
-    int CantidadConsumos);
+
 
 public record ConsumoSimDto(int Anio, int Mes, decimal KilovatiosHora, decimal CostoEstimado);
 
@@ -368,3 +485,17 @@ public record SimulacionResultadoDto(
     decimal TotalPendiente);
 
 public record RegistrarConsumoUnicoDto(int SuministroId, int Anio, int Mes, decimal KilovatiosHora);
+
+public record CambiarEstadoSuministroDto(bool Activo, string? Motivo);
+
+public record SuministroGestionDto(
+    int Id,
+    string NumeroContrato,
+    string Direccion,
+    string Sector,
+    int UsuarioId,
+    string NombreCliente,
+    int CantidadFacturas,
+    int CantidadConsumos,
+    bool Activo,
+    string? MotivoInactivacion);

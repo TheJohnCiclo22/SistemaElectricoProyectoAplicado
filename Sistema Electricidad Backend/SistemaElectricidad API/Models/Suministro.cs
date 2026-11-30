@@ -6,6 +6,10 @@
         public string NumeroContrato { get; set; } = string.Empty;
         public string Direccion { get; set; } = string.Empty;
 
+        public bool Activo { get; set; } = true;
+        public DateTime? FechaInactivacion { get; set; }
+        public string? MotivoInactivacion { get; set; }
+
         public int SectorId { get; set; }
         public Sector Sector { get; set; } = null!;
        

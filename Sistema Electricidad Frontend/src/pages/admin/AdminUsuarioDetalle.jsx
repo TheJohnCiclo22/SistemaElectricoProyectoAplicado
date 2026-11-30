@@ -1,6 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { getUsuarioDetalleAdmin, mensajeDeError } from '../../services/api';
+import {
+  cambiarEstadoSuministroAdmin,
+  eliminarSuministroAdmin,
+  getUsuarioDetalleAdmin,
+  mensajeDeError,
+} from '../../services/api';
 import { claseEstado, etiqueta, fechaUtc, moneda } from '../../utils/formato';
 
 const API_ORIGIN = import.meta.env.VITE_API_ORIGIN ?? 'https://localhost:7044';
@@ -10,20 +15,79 @@ export default function AdminUsuarioDetalle() {
   const [perfil, setPerfil] = useState(null);
   const [tab, setTab] = useState('suministros');
   const [error, setError] = useState('');
+  const [exito, setExito] = useState('');
+  const [procesandoId, setProcesandoId] = useState(null);
 
-  useEffect(() => {
-    setPerfil(null);
+  const cargar = useCallback(() => {
     setError('');
-    getUsuarioDetalleAdmin(id)
+    return getUsuarioDetalleAdmin(id)
       .then(setPerfil)
       .catch((err) => setError(mensajeDeError(err, 'No se pudo cargar el expediente del usuario.')));
   }, [id]);
+
+  useEffect(() => {
+    setPerfil(null);
+    cargar();
+  }, [cargar]);
+
+  async function alternarSuministro(s) {
+    setError('');
+    setExito('');
+
+    let motivo = null;
+    if (s.activo) {
+      motivo = window.prompt(
+        `Indica el motivo para inactivar el contrato ${s.numeroContrato} (ej. Falta de pago):`
+      );
+      if (motivo === null) return;
+      if (motivo.trim().length < 5) {
+        setError('El motivo de inactivación debe tener al menos 5 caracteres.');
+        return;
+      }
+    } else if (!window.confirm(`¿Reactivar el contrato ${s.numeroContrato}?`)) {
+      return;
+    }
+
+    setProcesandoId(s.id);
+    try {
+      const resp = await cambiarEstadoSuministroAdmin(s.id, !s.activo, motivo);
+      setExito(resp.mensaje);
+      await cargar();
+    } catch (err) {
+      setError(mensajeDeError(err));
+    } finally {
+      setProcesandoId(null);
+    }
+  }
+
+  async function quitarSuministro(s) {
+    setError('');
+    setExito('');
+    if (!window.confirm(`¿Eliminar definitivamente el contrato ${s.numeroContrato}? Solo es posible si no tiene facturas ni reportes.`)) {
+      return;
+    }
+
+    setProcesandoId(s.id);
+    try {
+      const resp = await eliminarSuministroAdmin(s.id);
+      setExito(resp.mensaje);
+      await cargar();
+    } catch (err) {
+      setError(mensajeDeError(err));
+    } finally {
+      setProcesandoId(null);
+    }
+  }
+
+  const esPersonal = perfil && perfil.rol !== 'Cliente';
 
   return (
     <>
       <header className="admin-header">
         <div>
-          <span className="admin-eyebrow">Expediente de usuario · Lumora</span>
+          <span className="admin-eyebrow">
+            {esPersonal ? 'Expediente de personal · Lumora' : 'Expediente de cliente · Lumora'}
+          </span>
           <h1>{perfil ? perfil.nombreCompleto : 'Perfil de usuario'}</h1>
           {perfil && (
             <p>
@@ -38,6 +102,7 @@ export default function AdminUsuarioDetalle() {
       </header>
 
       {error && <p className="admin-error">{error}</p>}
+      {exito && <p className="admin-ok" role="status">{exito}</p>}
 
       {!perfil && !error && (
         <div className="admin-estado-carga" role="status">
@@ -46,13 +111,79 @@ export default function AdminUsuarioDetalle() {
         </div>
       )}
 
-      {perfil && (
+      {perfil && esPersonal && (
+        <>
+          {perfil.suministros.length > 0 && (
+            <p className="admin-nota-info">
+              Esta cuenta conserva <strong>{perfil.suministros.length}</strong> suministro(s) oculto(s) de su etapa anterior como cliente. No aparecen en contratos activos mientras tenga rol {perfil.rol}, pero se conservarán si vuelve a ser Cliente.
+            </p>
+          )}
+
+          <section className="admin-stats" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', marginBottom: '24px' }}>
+            <article className="admin-stat">
+              <span className="admin-stat-label">Acciones registradas</span>
+              <strong>{perfil.actividad.length}</strong>
+              <span className="admin-stat-detail">Últimos movimientos en panel</span>
+            </article>
+
+            <article className="admin-stat">
+              <span className="admin-stat-label">Solicitudes aprobadas</span>
+              <strong>{perfil.solicitudesAprobadas}</strong>
+              <span className="admin-stat-detail">Contratos activados</span>
+            </article>
+
+            <article className="admin-stat">
+              <span className="admin-stat-label">Solicitudes rechazadas</span>
+              <strong>{perfil.solicitudesRechazadas}</strong>
+              <span className="admin-stat-detail">Con motivo documentado</span>
+            </article>
+          </section>
+
+          <section className="panel">
+            <div className="panel-heading">
+              <h2>Historial de actividad en el sistema</h2>
+              <span className="count-badge">{perfil.actividad.length}</span>
+            </div>
+
+            {perfil.actividad.length === 0 ? (
+              <p className="admin-vacio">Aún no hay acciones registradas para esta cuenta.</p>
+            ) : (
+              <div className="admin-tabla-wrap">
+                <table className="admin-tabla">
+                  <thead>
+                    <tr>
+                      <th>Fecha</th>
+                      <th>Módulo</th>
+                      <th>Acción</th>
+                      <th>Detalle</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {perfil.actividad.map((a) => (
+                      <tr key={a.id}>
+                        <td style={{ whiteSpace: 'nowrap' }}>{fechaUtc(a.fechaUtc)}</td>
+                        <td><span className="admin-sector-pill">{a.modulo}</span></td>
+                        <td><strong>{a.accion}</strong></td>
+                        <td>{a.detalle}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+        </>
+      )}
+
+      {perfil && !esPersonal && (
         <>
           <section className="admin-stats" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', marginBottom: '24px' }}>
             <article className="admin-stat">
               <span className="admin-stat-label">Contratos asociados</span>
               <strong>{perfil.suministros.length}</strong>
-              <span className="admin-stat-detail">Suministros activos</span>
+              <span className="admin-stat-detail">
+                {perfil.suministros.filter((s) => s.activo).length} activos
+              </span>
             </article>
 
             <article className="admin-stat">
@@ -102,20 +233,54 @@ export default function AdminUsuarioDetalle() {
                     <thead>
                       <tr>
                         <th>Contrato</th>
-                        <th>Sector</th>
-                        <th>Dirección</th>
+                        <th>Sector y dirección</th>
+                        <th>Estado</th>
                         <th>Último consumo</th>
-                        <th>Facturas</th>
+                        <th>Acciones</th>
                       </tr>
                     </thead>
                     <tbody>
                       {perfil.suministros.map((s) => (
                         <tr key={s.id}>
                           <td><strong>{s.numeroContrato}</strong></td>
-                          <td><span className="admin-sector-pill">{s.sector}</span></td>
-                          <td>{s.direccion}</td>
+                          <td>
+                            <span className="admin-sector-pill">{s.sector}</span>
+                            <p className="admin-meta">{s.direccion}</p>
+                          </td>
+                          <td>
+                            <span className={`status-badge ${s.activo ? 'status-resolved' : 'admin-badge-inactivo'}`}>
+                              {s.activo ? 'Activo' : 'Inactivo'}
+                            </span>
+                            {!s.activo && s.motivoInactivacion && (
+                              <p className="admin-meta">{s.motivoInactivacion}</p>
+                            )}
+                          </td>
                           <td>{s.ultimoConsumo ?? 'Sin lecturas'}</td>
-                          <td>{s.cantidadFacturas}</td>
+                          <td>
+                            <div className="admin-acciones-fila">
+                              <button
+                                type="button"
+                                className="boton-secundario"
+                                disabled={procesandoId === s.id}
+                                onClick={() => alternarSuministro(s)}
+                              >
+                                {s.activo ? 'Inactivar' : 'Reactivar'}
+                              </button>
+                              <button
+                                type="button"
+                                className="boton-peligro-suave"
+                                disabled={procesandoId === s.id || s.cantidadFacturas > 0 || s.cantidadConsumos > 0}
+                                title={
+                                  s.cantidadFacturas > 0 || s.cantidadConsumos > 0
+                                    ? 'Tiene facturas o consumos históricos; usa Inactivar'
+                                    : 'Eliminar contrato sin historial'
+                                }
+                                onClick={() => quitarSuministro(s)}
+                              >
+                                Quitar
+                              </button>
+                            </div>
+                          </td>
                         </tr>
                       ))}
                     </tbody>
@@ -143,6 +308,7 @@ export default function AdminUsuarioDetalle() {
                         <th>Vencimiento</th>
                         <th>Monto</th>
                         <th>Estado</th>
+                        <th>Documento</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -157,6 +323,11 @@ export default function AdminUsuarioDetalle() {
                             <span className={`status-badge ${f.estado === 'Pagada' ? 'status-resolved' : f.estado === 'Vencida' ? 'admin-badge-rechazada' : 'status-pending'}`}>
                               {f.estado}
                             </span>
+                          </td>
+                          <td>
+                            <Link to={`/admin/facturas/${f.id}`} className="boton-secundario" style={{ textDecoration: 'none' }}>
+                              Ver factura
+                            </Link>
                           </td>
                         </tr>
                       ))}

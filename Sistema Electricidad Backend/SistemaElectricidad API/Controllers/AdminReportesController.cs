@@ -70,6 +70,17 @@ public class AdminReportesController : ControllerBase
         if (!string.IsNullOrEmpty(nota))
             reporte.NotaSeguimiento = nota;
 
+
+        _context.RegistrosActividad.Add(new RegistroActividad
+        {
+            UsuarioId = User.Id(),
+            Modulo = "Reportes",
+            Accion = "Actualizar reporte",
+            Detalle = $"Cambió el reporte #{id} ({reporte.Suministro?.NumeroContrato}) de {anterior} a {dto.Estado}.",
+            EntidadId = id
+        });
+
+
         await _context.SaveChangesAsync();
 
         _logger.LogInformation(

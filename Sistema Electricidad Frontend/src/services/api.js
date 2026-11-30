@@ -131,6 +131,16 @@ export const buscarSectoresMapa = async (query) => {
   return res.data;
 };
 
+export const getFacturaDocumento = async (id) =>
+  (await api.get(`/facturas/${id}/documento`)).data;
+
+export const cambiarEstadoSuministroAdmin = async (id, activo, motivo = null) =>
+  (await api.patch(`/admin/suministros/${id}/estado`, { activo, motivo })).data;
+
+export const eliminarSuministroAdmin = async (id) =>
+  (await api.delete(`/admin/suministros/${id}`)).data;
+
+
 export const getClientesAdmin = async () => (await api.get('/admin/clientes')).data;
 
 export const getUsuariosAdmin = async () => (await api.get('/admin/usuarios')).data;

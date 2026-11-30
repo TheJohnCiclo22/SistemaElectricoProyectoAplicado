@@ -20,6 +20,8 @@ public class AppDbContext : DbContext
     public DbSet<Reporte> Reportes => Set<Reporte>();
     public DbSet<Aviso> Avisos => Set<Aviso>();
 
+    public DbSet<RegistroActividad> RegistrosActividad => Set<RegistroActividad>();
+
     // Configuración avanzada de esquemas, restricciones y relaciones (Fluent API)
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -60,6 +62,8 @@ public class AppDbContext : DbContext
              .WithMany(s => s.Suministros)
              .HasForeignKey(x => x.SectorId)
              .OnDelete(DeleteBehavior.Restrict); // Evita borrar un sector si tiene contratos asociados
+
+            e.Property(x => x.MotivoInactivacion).HasMaxLength(300);
         });
 
         // Reglas para las Solicitudes públicas de nuevo suministro
@@ -153,6 +157,20 @@ public class AppDbContext : DbContext
             e.Property(x => x.Tipo).HasMaxLength(30).IsRequired();
             e.Property(x => x.SectorAfectado).HasMaxLength(200).IsRequired();
             e.HasIndex(x => new { x.Activo, x.FechaPublicacion }); // Optimiza la búsqueda de avisos activos
+        });
+
+        //reglas para los regristros de actividad
+        modelBuilder.Entity<RegistroActividad>(e =>
+        {
+            e.Property(x => x.Modulo).HasMaxLength(40).IsRequired();
+            e.Property(x => x.Accion).HasMaxLength(80).IsRequired();
+            e.Property(x => x.Detalle).HasMaxLength(500).IsRequired();
+            e.HasIndex(x => new { x.UsuarioId, x.FechaUtc });
+
+            e.HasOne(x => x.Usuario)
+             .WithMany()
+             .HasForeignKey(x => x.UsuarioId)
+             .OnDelete(DeleteBehavior.Restrict);
         });
     }
 }

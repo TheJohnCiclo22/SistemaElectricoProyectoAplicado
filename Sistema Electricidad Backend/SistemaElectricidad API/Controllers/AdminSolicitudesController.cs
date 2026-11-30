@@ -102,6 +102,17 @@ public class AdminSolicitudesController : ControllerBase
         _context.Usuarios.Add(nuevoUsuario);
         _context.Suministros.Add(nuevoSuministro);
 
+        _context.RegistrosActividad.Add(new RegistroActividad
+        {
+            UsuarioId = User.Id(),
+            Modulo = "Solicitudes",
+            Accion = "Aprobar solicitud",
+            Detalle = $"Aprobó la solicitud #{solicitud.Id} de {solicitud.NombreCompleto} y generó el contrato {contrato}.",
+            EntidadId = solicitud.Id
+        });
+
+
+
         try
         {
             await _context.SaveChangesAsync();
@@ -144,6 +155,17 @@ public class AdminSolicitudesController : ControllerBase
         solicitud.MotivoRechazo = motivo;
         solicitud.FechaResolucion = DateTime.UtcNow;
         solicitud.ResueltoPorId = User.Id();
+
+
+        _context.RegistrosActividad.Add(new RegistroActividad
+        {
+            UsuarioId = User.Id(),
+            Modulo = "Solicitudes",
+            Accion = "Rechazar solicitud",
+            Detalle = $"Rechazó la solicitud #{solicitud.Id} de {solicitud.NombreCompleto}. Motivo: {motivo}",
+            EntidadId = solicitud.Id
+        });
+
 
         await _context.SaveChangesAsync();
 

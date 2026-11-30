@@ -86,7 +86,7 @@ public class ReportesController : ControllerBase
             Tipo = dto.Tipo.Trim(),
             Descripcion = dto.Descripcion.Trim(),
             ImagenUrl = imagenUrl,
-            Estado = "En revisión",
+            Estado = "EnRevision",
             FechaCreacion = DateTime.UtcNow
         };
 

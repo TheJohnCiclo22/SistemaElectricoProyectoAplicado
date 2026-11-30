@@ -50,6 +50,7 @@ function App() {
               <Route path="/admin/avisos" element={<AdminAvisos />} />
               <Route path="/admin/suministros" element={<AdminSuministros />} />
               <Route path="/admin/reportes" element={<AdminReportes />} />
+              <Route path="/admin/facturas/:id" element={<FacturaDetalle />} />
 
               {/* Solo administradores */}
               <Route element={<RutaProtegida rol="Administrador" />}>

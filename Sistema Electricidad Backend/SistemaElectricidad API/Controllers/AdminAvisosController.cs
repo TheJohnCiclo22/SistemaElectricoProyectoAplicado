@@ -54,6 +54,17 @@ public class AdminAvisosController : ControllerBase
         };
 
         _context.Avisos.Add(aviso);
+
+        
+        _context.RegistrosActividad.Add(new RegistroActividad
+        {
+            UsuarioId = User.Id(),
+            Modulo = "Avisos",
+            Accion = "Publicar aviso",
+            Detalle = $"Publicó el aviso \"{aviso.Titulo}\" para {aviso.SectorAfectado}."
+        });
+
+
         await _context.SaveChangesAsync();
 
         _logger.LogInformation("El administrador {Admin} publicó el aviso {Aviso}", User.Id(), aviso.Id);
@@ -78,6 +89,18 @@ public class AdminAvisosController : ControllerBase
         aviso.Tipo = dto.Tipo;
         aviso.SectorAfectado = dto.SectorAfectado.Trim();
         aviso.Activo = dto.Activo;
+
+       
+        _context.RegistrosActividad.Add(new RegistroActividad
+        {
+            UsuarioId = User.Id(),
+            Modulo = "Avisos",
+            Accion = "Editar aviso",
+            Detalle = $"Editó el aviso \"{aviso.Titulo}\" ({aviso.SectorAfectado}).",
+            EntidadId = id
+        });
+
+
         await _context.SaveChangesAsync();
 
         _logger.LogInformation("El administrador {Admin} editó el aviso {Aviso}", User.Id(), id);
@@ -94,6 +117,16 @@ public class AdminAvisosController : ControllerBase
             return NotFound(new { mensaje = "El aviso no existe." });
 
         aviso.Activo = dto.Activo;
+    
+        _context.RegistrosActividad.Add(new RegistroActividad
+        {
+            UsuarioId = User.Id(),
+            Modulo = "Avisos",
+            Accion = dto.Activo ? "Activar aviso" : "Desactivar aviso",
+            Detalle = $"{(dto.Activo ? "Activó" : "Desactivó")} el aviso \"{aviso.Titulo}\".",
+            EntidadId = id
+        });
+
         await _context.SaveChangesAsync();
 
         _logger.LogInformation(
