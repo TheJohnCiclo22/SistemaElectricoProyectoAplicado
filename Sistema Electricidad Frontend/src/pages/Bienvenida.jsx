@@ -14,7 +14,7 @@ const PASOS = [
   },
   {
     titulo: 'Recibe tu contrato',
-    texto: 'El sistema asigna automáticamente tu número de contrato y activa tu acceso al portal.',
+    texto: 'El sistema envia automáticamente tu solicitud al personal, cuando te acepten podras acceder al portal.',
   },
   {
     titulo: 'Gestiona tu suministro',
