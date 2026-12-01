@@ -189,6 +189,25 @@
   margin: 0;
   flex-basis: 100%;
 }
+.auth-formulario {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  padding: 32px;
+  background: #f0f4f3;
+}
+
+.auth-cables {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 45%;
+  pointer-events: none;
+  z-index: 0;
+}
 
 @media (max-width: 860px) {
   .auth {
@@ -196,13 +215,25 @@
   }
 
   .auth-marca {
-    position: static;
+    position: relative;
     height: auto;
-    min-height: 280px;
-    padding: 32px 24px;
+    min-height: 310px;
+    padding: 28px 24px 150px;
+    overflow: hidden;
   }
 
   .auth-marca > div {
-    margin: 16px auto 0;
+    margin: 12px auto 0;
+  }
+
+  .auth-cables {
+    display: block;
+    top: auto;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    height: 175px;
+    z-index: 0;
   }
 }

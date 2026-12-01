@@ -93,7 +93,12 @@ export default function Login() {
           <h1>Tu servicio eléctrico, siempre a la vista.</h1>
         </div>
 
-        <svg className="auth-cables" viewBox="0 0 800 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <svg
+  className="auth-cables"
+  viewBox="0 0 800 420"
+  preserveAspectRatio="xMidYMax slice"
+  aria-hidden="true"
+>
           <line x1="400" y1="110" x2="400" y2="420" stroke="rgba(255,255,255,0.18)" strokeWidth="3" />
           <path d="M-20 150 Q190 270 400 150 Q610 270 820 150" fill="none" stroke="rgba(255,255,255,0.35)" strokeWidth="1.5" />
           <path d="M-20 205 Q190 325 400 205 Q610 325 820 205" fill="none" stroke="#ffa21a" strokeWidth="2" />
@@ -102,7 +107,7 @@ export default function Login() {
           <circle cx="400" cy="205" r="5" fill="#ffa21a" />
           <circle cx="400" cy="260" r="5" fill="#fff" />
 
-          <g transform="translate(142, 207)">
+          <g transform="translate(142, 207) scale(1.8)">
             <path
               d="M-2.5 0 L-1.5 -4.5 M2.5 0 L1.5 -4.5"
               stroke="#cfe0e6"

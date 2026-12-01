@@ -139,8 +139,8 @@ export default function Bienvenida() {
           <circle cx="1120" cy="229" r="9" fill="rgba(255,255,255,0.12)" />
           <circle cx="1120" cy="229" r="4.5" fill="#fff" />
 
-          {/* Pajarito posado exactamente en (888, 249) sobre el cable superior */}
-          <g transform="translate(940, 249)">
+          {/* Pajarito posado */}
+          <g transform="translate(1000, 218) scale(1.2)">
             <path
               d="M-2.5 0 L-1.5 -4.5 M2.5 0 L1.5 -4.5"
               stroke="#cfe0e6"

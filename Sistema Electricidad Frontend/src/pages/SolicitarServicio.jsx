@@ -90,7 +90,7 @@ export default function SolicitarServicio() {
           <circle cx="400" cy="205" r="5" fill="#ffa21a" />
           <circle cx="400" cy="260" r="5" fill="#fff" />
 
-          <g transform="translate(142, 207)">
+          <g transform="translate(142, 207) scale(1.8)">
             <path
               d="M-2.5 0 L-1.5 -4.5 M2.5 0 L1.5 -4.5"
               stroke="#cfe0e6"
