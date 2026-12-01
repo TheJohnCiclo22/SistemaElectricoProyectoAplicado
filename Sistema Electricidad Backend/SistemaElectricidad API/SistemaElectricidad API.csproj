@@ -22,5 +22,9 @@
   <ItemGroup>
     <None Remove="Database\**" />
   </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="wwwroot\uploads\reportes\" />
+  </ItemGroup>
 	
 </Project>
