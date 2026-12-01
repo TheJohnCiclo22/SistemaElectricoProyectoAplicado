@@ -3,11 +3,11 @@
 Sistema web full-stack para la gestión de suministros eléctricos, facturación, historial de consumo, reportes de averías y administración operativa.
 
 ## Tecnologías
-- **Backend:** ASP.NET Core 8 Web API, Entity Framework Core, SQL Server / LocalDB, autenticación JWT.
+- **Backend:** ASP.NET Core 10 Web API, Entity Framework Core, SQL Server / LocalDB, autenticación JWT.
 - **Frontend:** React 18, Vite, React Router, Axios.
 
 ## Requisitos previos
-- [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)
+- [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
 - [Node.js](https://nodejs.org/) (v18 o superior)
 - SQL Server Express o SQL Server LocalDB
 
